@@ -105,33 +105,65 @@ write.expect-errors.ts:75:46
                                                ^
 TS2345: Argument of type 'Expr<boolean, { tables: never; params: {}; bare: never; agg: boolean; nulls: never; }, never>' is not assignable to parameter of type '"Aggregate functions are not allowed in where()"'.
 
-write.expect-errors.ts:80:40
+write.expect-errors.ts:78:46
+    db.update(Product).set({ stock: 1 }).where(Product.id.eq(1).not)
+                                               ^
+TS2345: Argument of type 'NotPrefix<boolean, { tables: "product"; params: {}; bare: "product.id"; agg: false; nulls: "product"; }>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"'.
+
+write.expect-errors.ts:81:29
+    db.update(Customer).set({ vip: Customer.vip.not })
+                              ^
+TS2322: Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to type 'boolean | Param<string> | ValueExpr<boolean, "customer">'.
+  Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to type 'ValueExpr<boolean, "customer">'.
+    Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is missing the following properties from type 'Expr<boolean, Meta & { tables: "customer"; agg: false; }, string>': sqlKind, _name, sqlType, _negated, and 14 more.
+
+write.expect-errors.ts:86:40
     db.update(p).set({ stock: 1 }).where(Product.id.eq(1))
                                          ^
 TS2345: Argument of type 'Expr<boolean, { tables: "product"; params: {}; bare: "product.id"; agg: false; nulls: "product"; }, never>' is not assignable to parameter of type '"Table \"product\" is not the table being modified"'.
 
-write.expect-errors.ts:83:61
+write.expect-errors.ts:89:61
     db.update(Product).set({ stock: 1 }).allRows().returning([tsql.count()])
                                                               ^
 TS2322: Type 'Expr<number, { tables: never; params: {}; bare: never; agg: true; nulls: never; }, "count">' is not assignable to type '"Aggregate functions are not allowed in returning()"'.
 
-write.expect-errors.ts:91:19
+write.expect-errors.ts:97:19
     restock.execute({ delivered: 1 })
                     ^
 TS2741: Property 'sku' is missing in type '{ delivered: number; }' but required in type '{ delivered: number; sku: string; }'.
 
-write.expect-errors.ts:96:26
+write.expect-errors.ts:102:26
     db.deleteFrom(Product).execute()
                            ^
 TS2339: Property 'execute' does not exist on type 'Pick<DeleteBuilder<"product", { id: ColumnDef<number, true, true>; sku: ColumnDef<string, false, false>; name: ColumnDef<string, false, false>; price: ColumnDef<string, false, false>; stock: ColumnDef<number, false, true>; weightMg: ColumnDef<bigint | null, false, true>; }, {}, never>, "allRows" | "where">'.
 
-write.expect-errors.ts:99:32
+write.expect-errors.ts:105:32
     db.deleteFrom(Product).where(Order.id.eq(1))
                                  ^
 TS2345: Argument of type 'Expr<boolean, { tables: "order"; params: {}; bare: "order.id"; agg: false; nulls: "order"; }, never>' is not assignable to parameter of type '"Table \"order\" is not the table being modified"'.
 
-write.expect-errors.ts:108:9
+write.expect-errors.ts:108:34
+    db.deleteFrom(OrderLine).where(OrderLine.orderId.eq(1).not)
+                                   ^
+TS2345: Argument of type 'NotPrefix<boolean, { tables: "order_line"; params: {}; bare: "order_line.orderId"; agg: false; nulls: "order_line"; }>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"'.
+
+write.expect-errors.ts:117:9
     const note: string = rows[0]!.note
           ^
 TS2322: Type 'string | null' is not assignable to type 'string'.
   Type 'null' is not assignable to type 'string'.
+
+write.expect-errors.ts:124:17
+    db.insertInto(recent).values({ id: 1 })
+                  ^
+TS2345: Argument of type 'Table<"recent", "recent", DefsOfRow<{ id: number; }>>' is not assignable to parameter of type '"\"recent\" is a query, not a table, so it cannot be written to"'.
+
+write.expect-errors.ts:127:13
+    db.update(recent).set({ id: 1 }).where(recent.id.eq(2))
+              ^
+TS2345: Argument of type 'Table<"recent", "recent", DefsOfRow<{ id: number; }>>' is not assignable to parameter of type '"\"recent\" is a query, not a table, so it cannot be written to"'.
+
+write.expect-errors.ts:130:17
+    db.deleteFrom(db.from(Order).columns([Order.id]).as("derived")).allRows()
+                  ^
+TS2345: Argument of type 'Table<"derived", "derived", DefsOfRow<{ id: number; }>, {}>' is not assignable to parameter of type '"\"derived\" is a query, not a table, so it cannot be written to"'.

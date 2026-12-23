@@ -1,5 +1,11 @@
-import { AllCols, Column } from "./expr.ts"
-import type { Condition, ExprNode, MergeParams, Outside } from "./expr.ts"
+import { AllCols, Column, markSqlParts } from "./expr.ts"
+import type {
+  CheckCondition,
+  ConditionArg,
+  ExprNode,
+  MergeParams,
+  Outside,
+} from "./expr.ts"
 import { ColumnDef } from "./sql-types.ts"
 
 export type ColumnDefs = Record<string, ColumnDef>
@@ -25,15 +31,16 @@ type NoDup<R extends AnyFrom, Existing extends string> = [
   : AlreadyJoined<Extract<TablesIn<R>, Existing>>
 
 /** An ON condition may only mention the tables being joined, and no aggregates. */
-type On<C extends Condition, Scope extends string> = [
-  Outside<C["_meta"]["tables"], Scope>,
-] extends [never]
-  ? true extends C["_meta"]["agg"]
-    ? "Aggregate functions are not allowed in a join condition"
-    : C
-  : `Table "${Outside<C["_meta"]["tables"], Scope>}" is not part of this join`
+type On<C extends ConditionArg, Scope extends string> = CheckCondition<
+  C,
+  [Outside<C["_meta"]["tables"], Scope>] extends [never]
+    ? true extends C["_meta"]["agg"]
+      ? "Aggregate functions are not allowed in a join condition"
+      : C
+    : `Table "${Outside<C["_meta"]["tables"], Scope>}" is not part of this join`
+>
 
-type JoinParams<P, R extends AnyFrom, C extends Condition> = MergeParams<
+type JoinParams<P, R extends AnyFrom, C extends ConditionArg> = MergeParams<
   MergeParams<P, R["_fromParams"]>,
   C["_meta"]["params"]
 >
@@ -57,7 +64,7 @@ export abstract class FromTable<
   abstract readonly sqlKind: "table" | "join"
 
   /** INNER JOIN. */
-  join<R extends AnyFrom, C extends Condition>(
+  join<R extends AnyFrom, C extends ConditionArg>(
     right: NoDup<R, RT | OT>,
     on: On<C, RT | OT | TablesIn<R>>
   ): Join<RT | R["_required"], OT | R["_optional"], JoinParams<P, R, C>> {
@@ -65,7 +72,7 @@ export abstract class FromTable<
   }
 
   /** LEFT JOIN: everything on the right becomes optional. */
-  leftJoin<R extends AnyFrom, C extends Condition>(
+  leftJoin<R extends AnyFrom, C extends ConditionArg>(
     right: NoDup<R, RT | OT>,
     on: On<C, RT | OT | TablesIn<R>>
   ): Join<RT, OT | TablesIn<R>, JoinParams<P, R, C>> {
@@ -73,7 +80,7 @@ export abstract class FromTable<
   }
 
   /** RIGHT JOIN: everything on the left becomes optional. */
-  rightJoin<R extends AnyFrom, C extends Condition>(
+  rightJoin<R extends AnyFrom, C extends ConditionArg>(
     right: NoDup<R, RT | OT>,
     on: On<C, RT | OT | TablesIn<R>>
   ): Join<R["_required"], RT | OT | R["_optional"], JoinParams<P, R, C>> {
@@ -81,7 +88,7 @@ export abstract class FromTable<
   }
 
   /** FULL JOIN: both sides become optional. */
-  fullJoin<R extends AnyFrom, C extends Condition>(
+  fullJoin<R extends AnyFrom, C extends ConditionArg>(
     right: NoDup<R, RT | OT>,
     on: On<C, RT | OT | TablesIn<R>>
   ): Join<never, RT | OT | TablesIn<R>, JoinParams<P, R, C>> {
@@ -189,6 +196,8 @@ export class TableImpl<
   }
 }
 
+markSqlParts(FromTable)
+
 const reserved = "table objects already have a member with that name"
 
 export type ReservedName = keyof TableImpl
@@ -242,9 +251,32 @@ export function all<A extends string, C extends ColumnDefs>(
   return tbl["*"]
 }
 
+/** Marks the columns of a CTE or derived table, which can be read but not written. */
+interface Computed {
+  readonly _computed: true
+}
+
 /** The column definitions of a table whose rows look like `Row`: how CTEs and derived tables are typed. */
 export type DefsOfRow<Row> = {
-  [K in keyof Row & string]: ColumnDef<Row[K], false, false>
+  [K in keyof Row & string]: ColumnDef<Row[K], false, false> & Computed
+}
+
+/** The target of an INSERT, UPDATE or DELETE has to be a table in the database. */
+export type WriteTarget<A extends string, C extends ColumnDefs> = [keyof C] extends [
+  never,
+]
+  ? TableImpl<string, A, C>
+  : [C[keyof C]] extends [Computed]
+    ? `"${A}" is a query, not a table, so it cannot be written to`
+    : TableImpl<string, A, C>
+
+export function writeTarget(tbl: AnyTable): AnyTable {
+  if (tbl._source.kind !== "base") {
+    throw new Error(
+      `"${tbl._tableAs}" is a query, not a table, so it cannot be written to`
+    )
+  }
+  return tbl
 }
 
 export function tableFromColumns(

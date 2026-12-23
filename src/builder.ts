@@ -4,17 +4,20 @@ import {
   expandSelection,
   Literal,
   Logical,
+  markSqlParts,
   Ordering,
   Param,
 } from "./expr.ts"
 import type {
   AnyColumn,
   AnyExpr,
+  CheckCondition,
   Column,
-  Condition,
+  ConditionArg,
   ExprNode,
   Flatten,
   MergeParams,
+  Meta,
   NamesOf,
   NotGrouped,
   OtherNames,
@@ -28,7 +31,7 @@ import type {
 } from "./expr.ts"
 import { runCompiled } from "./plugin.ts"
 import type { CompiledQuery, ParamArgs, SqlPlugin } from "./plugin.ts"
-import { tableFromColumns } from "./table.ts"
+import { tableFromColumns, writeTarget } from "./table.ts"
 import type {
   AnyFrom,
   AnyTable,
@@ -36,7 +39,7 @@ import type {
   DefsOfRow,
   FromNode,
   Table,
-  TableImpl,
+  WriteTarget,
 } from "./table.ts"
 import type { Assign, Simplify } from "./type-utils.ts"
 
@@ -120,15 +123,16 @@ type Aggregated<S extends State, C extends readonly unknown[]> =
       ? true
       : false
 
-type CheckWhere<C extends Condition, S extends State> = [
-  Outside<C["_meta"]["tables"], Scope<S>>,
-] extends [never]
-  ? true extends C["_meta"]["agg"]
-    ? "Aggregate functions are not allowed in where(); use having()"
-    : C
-  : NotInFrom<Outside<C["_meta"]["tables"], Scope<S>>>
+type CheckWhere<C extends ConditionArg, S extends State> = CheckCondition<
+  C,
+  [Outside<C["_meta"]["tables"], Scope<S>>] extends [never]
+    ? true extends C["_meta"]["agg"]
+      ? "Aggregate functions are not allowed in where(); use having()"
+      : C
+    : NotInFrom<Outside<C["_meta"]["tables"], Scope<S>>>
+>
 
-type CheckGrouped<E extends AnyExpr, S extends State, Ok> = [
+type CheckGrouped<E extends { readonly _meta: Meta }, S extends State, Ok> = [
   Outside<E["_meta"]["tables"], Scope<S>>,
 ] extends [never]
   ? [NotGrouped<E["_meta"]["bare"], Groupable<S>>] extends [never]
@@ -198,6 +202,10 @@ type CheckOrderItem<O, S extends State> = (
             : O
           : NotInFrom<Outside<E["_meta"]["tables"], Scope<S>>>
   : never
+
+type CheckCteName<A extends string, S extends State> = A extends keyof S["with"]
+  ? `This query already has a with() named "${A}"`
+  : A
 
 type CheckCte<Q extends Subquery> = [keyof Q["_row"]] extends [never]
   ? "A query used in with() must select at least one column"
@@ -397,7 +405,7 @@ export class SqlBuilder<S extends State> implements Subquery<S["row"], S["params
    * columns of `db.table.<alias>`.
    */
   with<const A extends string, Q extends Subquery>(
-    alias: A,
+    alias: CheckCteName<A, S>,
     query: CheckCte<Q>
   ): BeforeSelect<
     Assign<
@@ -449,7 +457,7 @@ export class SqlBuilder<S extends State> implements Subquery<S["row"], S["params
    * Takes a condition, or a function from a subquery builder to a condition.
    * The subquery builder can see this query's tables, so it can correlate.
    */
-  where<C extends Condition>(
+  where<C extends ConditionArg>(
     condition: CheckWhere<C, S> | ((sq: BeforeFrom<SubqueryState<S>>) => CheckWhere<C, S>)
   ): Filtered<Assign<S, { params: MergeParams<S["params"], C["_meta"]["params"]> }>> {
     const cond = (
@@ -478,8 +486,8 @@ export class SqlBuilder<S extends State> implements Subquery<S["row"], S["params
     return this.next({ selGroupBy: new GroupBy(cols as unknown as ExprNode[]) })
   }
 
-  having<C extends Condition>(
-    condition: CheckGrouped<C, S, C>
+  having<C extends ConditionArg>(
+    condition: CheckCondition<C, CheckGrouped<C, S, C>>
   ): AfterHaving<Assign<S, { params: MergeParams<S["params"], C["_meta"]["params"]> }>> {
     return this.next({ selHaving: condition as unknown as ExprNode })
   }
@@ -565,17 +573,22 @@ export class SqlBuilder<S extends State> implements Subquery<S["row"], S["params
   // INSERT / UPDATE / DELETE
 
   insertInto<A extends string, C extends ColumnDefs>(
-    table: TableImpl<string, A, C>
+    table: WriteTarget<A, C>
   ): Pick<InsertBuilder<A, C, {}, never>, "values"> {
-    return new InsertBuilder(this.plugin, table as unknown as AnyTable, [], undefined)
+    return new InsertBuilder(
+      this.plugin,
+      writeTarget(table as unknown as AnyTable),
+      [],
+      undefined
+    )
   }
 
   update<A extends string, C extends ColumnDefs>(
-    table: TableImpl<string, A, C>
+    table: WriteTarget<A, C>
   ): Pick<UpdateBuilder<A, C, {}, never>, "set"> {
     return new UpdateBuilder(
       this.plugin,
-      table as unknown as AnyTable,
+      writeTarget(table as unknown as AnyTable),
       [],
       undefined,
       undefined
@@ -583,16 +596,18 @@ export class SqlBuilder<S extends State> implements Subquery<S["row"], S["params
   }
 
   deleteFrom<A extends string, C extends ColumnDefs>(
-    table: TableImpl<string, A, C>
+    table: WriteTarget<A, C>
   ): Pick<DeleteBuilder<A, C, {}, never>, "where" | "allRows"> {
     return new DeleteBuilder(
       this.plugin,
-      table as unknown as AnyTable,
+      writeTarget(table as unknown as AnyTable),
       undefined,
       undefined
     )
   }
 }
+
+markSqlParts(WithClause, GroupBy, SqlBuilder)
 
 /** Starts a query builder that prints and runs SQL through `plugin`. */
 export function init(plugin: SqlPlugin): Db {

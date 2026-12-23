@@ -51,15 +51,44 @@ export const t = {
 } as const
 
 /**
- * Types that only come out of aggregates: Postgres widens `count(*)` and
- * `sum(int4)` to `int8`, and `avg()` to `numeric`, but for those a JS number
- * is what people expect.
+ * The type of a computed JS number. Postgres widens `count(*)` and `sum(int4)`
+ * to `int8`, `avg()` to `numeric`, and arithmetic to the wider of its operands,
+ * and drivers return some of those as strings. A JS number is what people
+ * expect, so convert whatever arrives.
  */
-export const widened = {
-  int8AsNumber: type<number>("int8", Number),
-  numericAsNumber: type<number>("numeric", Number),
-  numericAsBigInt: type<bigint>("numeric", toBigInt),
-} as const
+export const computedNumber = type<number>("numeric", Number)
+
+/**
+ * Whether values of this type reach JavaScript as a `bigint`. The Postgres name
+ * cannot tell: `count()` is an `int8` too. So ask the decoder.
+ */
+export function isBigInt(sqlType: SqlType<unknown> | undefined): boolean {
+  return sqlType?.decode
+    ? typeof sqlType.decode("0") === "bigint"
+    : sqlType?.pgName === "int8"
+}
+
+/** The type of arithmetic on, or a sum of, values of this type. */
+export function computedFrom(sqlType: SqlType<unknown> | undefined): SqlType<unknown> {
+  return isBigInt(sqlType) ? t.bigint : computedNumber
+}
+
+/** The SQL type to send a JavaScript value as, or undefined when nothing obvious fits. */
+export function sqlTypeOfValue(value: unknown): SqlType<unknown> | undefined {
+  switch (typeof value) {
+    case "boolean":
+      return t.bool
+    case "string":
+      return t.text
+    case "bigint":
+      return t.bigint
+    case "number":
+      // `| 0` truncates to a 32-bit integer, so it changes everything int4 cannot hold.
+      return value === (value | 0) ? t.int : t.float
+    default:
+      return value instanceof Date ? t.timestamptz : undefined
+  }
+}
 
 /**
  * What a value of type `T` looks like after a round trip through `json_agg`.

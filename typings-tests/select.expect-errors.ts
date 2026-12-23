@@ -62,6 +62,59 @@ async function where() {
   db.from(Customer).columns([Customer.name.plus(1).as("more")])
 }
 
+async function dangling() {
+  // `.not` belongs to the comparison after it. With none, it would do nothing.
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.from(Customer).where(Customer.vip.not)
+
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.from(Customer).where(Customer.id.eq(1).not)
+
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.from(Customer).where(Customer.vip.and(Customer.id.eq(1).not))
+
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.from(Customer).where(tsql.or(Customer.vip, Customer.id.eq(1).not))
+
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.from(Customer).where(tsql.not(Customer.vip.not))
+
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.from(Customer.join(Order, Order.customerId.eq(Customer.id).not))
+
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.from(Order).groupBy([Order.id]).having(tsql.count().gt(1).not)
+
+  // expect: Property 'and' does not exist on type 'NotPrefix<
+  db.from(Customer).where(Customer.vip.not.and(Customer.id.eq(1)))
+
+  // expect: Property 'as' does not exist on type 'NotPrefix<
+  db.from(Customer).columns([Customer.vip.not.as("n")])
+
+  // expect: Property 'not' does not exist on type 'NotPrefix<
+  db.from(Customer).where(Customer.vip.not.not.eq(true))
+
+  // expect: Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to type 'Selectable'
+  db.from(Customer).columns([Customer.vip.not])
+
+  // expect: is not assignable to parameter of type 'Operand<boolean>'
+  db.from(Customer).where(Customer.vip.eq(Customer.vip.not))
+
+  // The comparisons themselves are as strict as they are without it.
+  // expect: is not assignable to method's 'this' of type 'NotPrefix<string | null, Meta>'
+  db.from(Customer).where(Customer.id.not.like("1%"))
+
+  // expect: Argument of type 'string' is not assignable to parameter of type 'Operand<number>'
+  db.from(Customer).where(Customer.id.not.eq("1"))
+
+  // Something that is no condition at all is told so, and nothing else.
+  // expect: Argument of type 'number' is not assignable to parameter of type 'Condition<Meta>
+  db.from(Customer).where(5)
+
+  // expect: Argument of type 'number' is not assignable to parameter of type 'Condition<Meta>
+  db.from(Customer).where(Customer.vip.and(5))
+}
+
 async function grouping() {
   // expect: Table "order" is not in the FROM clause
   db.from(Customer).groupBy([Order.customerId])
@@ -91,6 +144,20 @@ async function grouping() {
 
   // expect: is not assignable to parameter of type 'Expr<number | bigint | null, Meta, string>'
   db.from(Product).columns([tsql.sum(Product.name)])
+
+  // expect: is not assignable to parameter of type 'Expr<string | number | bigint | Date | null, Meta, string>'
+  db.from(Customer).columns([tsql.min(Customer.vip)])
+
+  // expect: is not assignable to parameter of type 'Expr<string | number | bigint | Date | null, Meta, string>'
+  db.from(Customer).columns([tsql.max(Customer.prefs)])
+
+  // expect: Aggregate function calls cannot be nested
+  db.from(Order).columns([tsql.max(tsql.count())])
+
+  // expect: coalesce() cannot take a jsonAgg(); select it as it is and replace null in JavaScript
+  db.from(Order).columns([
+    tsql.coalesce(tsql.jsonAgg("orders", [Order.id]), []).as("orders"),
+  ])
 }
 
 async function selectList() {
@@ -134,6 +201,12 @@ async function selectList() {
   // expect: A query used in with() must select at least one column
   db.with("recent", db.from(Order))
 
+  // expect: This query already has a with() named "recent"
+  db.with("recent", db.from(Order).columns([Order.id])).with(
+    "recent",
+    db.from(Order).columns([Order.note])
+  )
+
   // expect: A subquery used with exists() must select at least one column
   db.from(Customer).where(sq => tsql.exists(sq.from(Order)))
 }
@@ -159,6 +232,18 @@ async function results() {
   // With no GROUP BY, sum() over zero rows is NULL.
   // expect: Type 'number | null' is not assignable to type 'number'
   const sum: number = total!.sum
+}
+
+async function renamedJson() {
+  const rows = await db
+    .from(Customer.leftJoin(Order, Order.customerId.eq(Customer.id)))
+    .groupBy([Customer.id])
+    .columns([tsql.jsonAgg("orders", [Order.id]).as("history")])
+    .execute()
+
+  // A new name does not make the left join go away.
+  // expect: Type 'number | null' is not assignable to type 'number'
+  const id: number = rows[0]!.history[0]!.id
 }
 
 async function parameters() {

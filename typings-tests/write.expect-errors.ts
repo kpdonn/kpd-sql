@@ -74,6 +74,12 @@ async function update() {
   // expect: Aggregate functions are not allowed in where()
   db.update(Product).set({ stock: 1 }).where(tsql.count().gt(1))
 
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.update(Product).set({ stock: 1 }).where(Product.id.eq(1).not)
+
+  // expect: is not assignable to type 'boolean | Param<string> | ValueExpr<boolean, "customer">'
+  db.update(Customer).set({ vip: Customer.vip.not })
+
   // An aliased target is known by its alias only.
   const p = Product.as("p")
   // expect: Table "product" is not the table being modified
@@ -98,6 +104,9 @@ async function remove() {
   // expect: Table "order" is not the table being modified
   db.deleteFrom(Product).where(Order.id.eq(1))
 
+  // expect: Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)
+  db.deleteFrom(OrderLine).where(OrderLine.orderId.eq(1).not)
+
   const rows = await db
     .deleteFrom(Order)
     .where(Order.id.eq(1))
@@ -106,4 +115,17 @@ async function remove() {
 
   // expect: Type 'string | null' is not assignable to type 'string'
   const note: string = rows[0]!.note
+}
+
+async function targets() {
+  const { recent } = db.with("recent", db.from(Order).columns([Order.id])).table
+
+  // expect: "recent" is a query, not a table, so it cannot be written to
+  db.insertInto(recent).values({ id: 1 })
+
+  // expect: "recent" is a query, not a table, so it cannot be written to
+  db.update(recent).set({ id: 1 }).where(recent.id.eq(2))
+
+  // expect: "derived" is a query, not a table, so it cannot be written to
+  db.deleteFrom(db.from(Order).columns([Order.id]).as("derived")).allRows()
 }

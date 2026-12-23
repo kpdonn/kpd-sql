@@ -1,5 +1,5 @@
 import type { Jsonify, SqlType } from "./sql-types.ts"
-import { t, widened } from "./sql-types.ts"
+import { computedFrom, computedNumber, sqlTypeOfValue, t } from "./sql-types.ts"
 import type { IsUnion, NullOf, Simplify, UnionToIntersection } from "./type-utils.ts"
 
 // ---------------------------------------------------------------------------
@@ -105,6 +105,31 @@ export type ColumnMeta<TN extends string, K extends string> = {
 }
 
 // ---------------------------------------------------------------------------
+// Telling SQL from data
+
+/**
+ * Marks the classes whose instances are pieces of SQL. It is a symbol on the
+ * prototype because that is something data cannot have: a property such as
+ * `sqlKind` could just as well be a key of a JSON document being stored.
+ */
+const sqlPart = Symbol("kpd-sql part")
+
+export function markSqlParts(...classes: readonly { readonly prototype: object }[]) {
+  for (const { prototype } of classes) {
+    Object.defineProperty(prototype, sqlPart, { value: true })
+  }
+}
+
+/** The only test of whether something is SQL or a value to be bound. */
+export function isSqlPart(value: unknown): value is { readonly sqlKind: string } {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    (value as { [sqlPart]?: unknown })[sqlPart] === true
+  )
+}
+
+// ---------------------------------------------------------------------------
 // Operands
 
 /** A named placeholder whose type is decided by where it is used. */
@@ -167,6 +192,9 @@ type SubqueryMeta<Q> =
 type InMeta<V, T> =
   V extends Param<infer PN> ? ParamMeta<PN, NonNullable<T>[]> : SubqueryMeta<V>
 
+/** The type of the one column a subquery selects; `never` for a list or a parameter. */
+type SubqueryColumn<V> = V extends Subquery<infer Row> ? Row[keyof Row] : never
+
 type CheckIn<V, T> =
   V extends Subquery<infer Row>
     ? IsUnion<keyof Row> extends true
@@ -181,17 +209,67 @@ type CheckIn<V, T> =
 // ---------------------------------------------------------------------------
 // Expr
 
-export function isSqlPart(value: unknown): value is { sqlKind: string } {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (value as { sqlKind?: unknown }).sqlKind === "string"
-  )
-}
-
-function operand(value: unknown): ExprNode | Param {
+/** SQL as it is; anything else as a bound value. */
+export function operand(value: unknown): ExprNode | Param {
   return isSqlPart(value) ? (value as ExprNode | Param) : new Literal(value)
 }
+
+/**
+ * What `.not` returns: a prefix for the comparison that follows it, and nothing
+ * else. It is not an expression, so it cannot be used where one is expected
+ * with the negation left hanging. To negate a finished condition, wrap it in
+ * `not(…)`.
+ */
+export interface NotPrefix<out T, out M extends Meta> extends Pick<
+  Expr<T, M, string>,
+  | "_type"
+  | "_meta"
+  | "eq"
+  | "ne"
+  | "lt"
+  | "lte"
+  | "gt"
+  | "gte"
+  | "in"
+  | "between"
+  | "isNull"
+  | "isNotNull"
+> {
+  like<V extends Operand<string>>(
+    this: NotPrefix<string | null, Meta>,
+    pattern: V
+  ): Binary<boolean, T, M, V>
+  ilike<V extends Operand<string>>(
+    this: NotPrefix<string | null, Meta>,
+    pattern: V
+  ): Binary<boolean, T, M, V>
+}
+
+/**
+ * What a parameter that takes a condition is constrained to. It admits a
+ * dangling `.not` only so that `CheckCondition` can say what is wrong with it.
+ */
+export type ConditionArg = Condition | NotPrefix<unknown, Meta>
+
+type DanglingNot =
+  "Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"
+
+/**
+ * `Checked` when `C` is a condition. When the argument is nothing of the kind,
+ * inference sets `C` to its whole constraint, and `Condition` is then the
+ * expected type to report: running the checks on it would complain about an
+ * aggregate that is not there.
+ */
+export type CheckCondition<C, Checked = C> = [ConditionArg] extends [C]
+  ? Condition
+  : [C] extends [Condition]
+    ? Checked
+    : DanglingNot
+
+/** The meta of a condition, or nothing much if `CheckCondition` has already rejected it. */
+type ConditionMeta<C extends ConditionArg> = [ConditionArg] extends [C]
+  ? NoMeta
+  : C["_meta"]
 
 /**
  * A SQL value expression.
@@ -214,7 +292,11 @@ export abstract class Expr<
   readonly _name: N
   /** Known for columns and typed expressions; drives result decoding and casts. */
   readonly sqlType: SqlType<unknown> | undefined
-  /** Set by `.not`: the next condition built from this expression is negated. */
+  /**
+   * Set by `.not`: the comparison built next from this expression is negated.
+   * The comparison takes the flag off, so one that reaches the printer is a
+   * negation that would otherwise be lost, and the printer throws.
+   */
   protected readonly _negated: boolean = false
 
   constructor(name: string | undefined, sqlType: SqlType<unknown> | undefined) {
@@ -241,9 +323,17 @@ export abstract class Expr<
     return this.clone({ _name: name }) as unknown as Expr<T, M, N2>
   }
 
-  /** Negates the condition built next: `Type.name.not.eq("cat")`. */
-  get not(): this {
-    return this.clone({ _negated: !this._negated })
+  /**
+   * Negates the comparison that follows: `Type.name.not.eq("cat")`. To negate
+   * a condition that is already built, use `not(condition)`.
+   */
+  get not(): NotPrefix<T, M> {
+    return this.clone({ _negated: !this._negated }) as any
+  }
+
+  /** For the printer; see `_negated`. */
+  static hasPendingNot(expr: AnyExpr): boolean {
+    return expr._negated
   }
 
   eq<V extends Operand<T>>(other: V): Binary<boolean, T, M, V> {
@@ -282,11 +372,19 @@ export abstract class Expr<
    * `= ANY (…)` against a list, an array-valued parameter, or a one-column
    * subquery. (The SQL is `= ANY` rather than `IN` because a whole array binds
    * as a single prepared-statement parameter.)
+   *
+   * NULL, rather than false, when nothing matches and the subquery returned a
+   * NULL.
    */
   in<V extends readonly NonNullable<T>[] | Param | Subquery>(
     values: CheckIn<V, T>
-  ): Expr<boolean | NullOf<T>, Merge<M, InMeta<V, T>>, never> {
-    const right = isSqlPart(values) ? values : new Literal(values)
+  ): Expr<
+    boolean | NullOf<T> | NullOf<SubqueryColumn<V>>,
+    Merge<M, InMeta<V, T>>,
+    never
+  > {
+    // Copied, so that changing the array afterwards does not change the query.
+    const right = operand(Array.isArray(values) ? [...values] : values)
     return this.finish(new In(this.clone({ _negated: false }) as any, right as any))
   }
 
@@ -310,33 +408,33 @@ export abstract class Expr<
     return this.finish(new NullCheck(this.clone({ _negated: false }) as any, false))
   }
 
-  and<C extends Condition>(
+  and<C extends ConditionArg>(
     this: Condition,
-    other: C
-  ): Expr<boolean | NullOf<T | C["_type"]>, Merge<M, C["_meta"]>, never> {
+    other: CheckCondition<C>
+  ): Expr<boolean | NullOf<T | C["_type"]>, Merge<M, ConditionMeta<C>>, never> {
     return new Logical("AND", this as any, other as any) as any
   }
-  or<C extends Condition>(
+  or<C extends ConditionArg>(
     this: Condition,
-    other: C
-  ): Expr<boolean | NullOf<T | C["_type"]>, Merge<M, C["_meta"]>, never> {
+    other: CheckCondition<C>
+  ): Expr<boolean | NullOf<T | C["_type"]>, Merge<M, ConditionMeta<C>>, never> {
     return new Logical("OR", this as any, other as any) as any
   }
 
   plus<V extends Operand<T>>(this: Numeric, other: V): Binary<NonNullable<T>, T, M, V> {
-    return new Arithmetic("+", this as any, operand(other), this.sqlType) as any
+    return new Arithmetic("+", this as any, operand(other)) as any
   }
   minus<V extends Operand<T>>(this: Numeric, other: V): Binary<NonNullable<T>, T, M, V> {
-    return new Arithmetic("-", this as any, operand(other), this.sqlType) as any
+    return new Arithmetic("-", this as any, operand(other)) as any
   }
   times<V extends Operand<T>>(this: Numeric, other: V): Binary<NonNullable<T>, T, M, V> {
-    return new Arithmetic("*", this as any, operand(other), this.sqlType) as any
+    return new Arithmetic("*", this as any, operand(other)) as any
   }
   dividedBy<V extends Operand<T>>(
     this: Numeric,
     other: V
   ): Binary<NonNullable<T>, T, M, V> {
-    return new Arithmetic("/", this as any, operand(other), this.sqlType) as any
+    return new Arithmetic("/", this as any, operand(other)) as any
   }
 
   /** `CAST(… AS type)`. NULL stays NULL. */
@@ -544,13 +642,9 @@ export class Arithmetic extends Expr<any, any, any> {
   readonly op: "+" | "-" | "*" | "/"
   readonly left: ExprNode
   readonly right: ExprNode | Param
-  constructor(
-    op: Arithmetic["op"],
-    left: ExprNode,
-    right: ExprNode | Param,
-    sqlType: SqlType<unknown> | undefined
-  ) {
-    super(undefined, sqlType)
+  constructor(op: Arithmetic["op"], left: ExprNode, right: ExprNode | Param) {
+    // Not simply the left operand's type: `int4 - numeric` is a numeric.
+    super(undefined, computedFrom(left.sqlType))
     this.op = op
     this.left = left
     this.right = right
@@ -571,11 +665,11 @@ export class Cast extends Expr<any, any, any> {
 export class Coalesce extends Expr<any, any, any> {
   readonly sqlKind = "coalesce"
   readonly args: readonly (ExprNode | Param)[]
-  constructor(
-    args: readonly (ExprNode | Param)[],
-    sqlType: SqlType<unknown> | undefined
-  ) {
-    super(undefined, sqlType)
+  constructor(args: readonly (ExprNode | Param)[]) {
+    // The arguments agree on a TypeScript type but not always on a SQL one, so
+    // take the type of one that needs decoding, if any does.
+    const types = args.map(arg => (arg instanceof Expr ? arg.sqlType : undefined))
+    super(undefined, types.find(type => type?.decode) ?? types[0])
     this.args = args
   }
 }
@@ -601,15 +695,18 @@ export class Aggregate extends Expr<any, any, any> {
   readonly funcName: string
   /** Undefined means `*`, as in `count(*)`. */
   readonly arg: ExprNode | undefined
+  /** Set when the function's own result type is not the one wanted. */
+  readonly castTo: SqlType<unknown> | undefined
   constructor(
     funcName: string,
     arg: ExprNode | undefined,
     sqlType: SqlType<unknown> | undefined,
-    name: string = funcName
+    castTo?: SqlType<unknown>
   ) {
-    super(name, sqlType)
+    super(funcName, sqlType)
     this.funcName = funcName
     this.arg = arg
+    this.castTo = castTo
   }
 }
 
@@ -635,6 +732,11 @@ export class JsonAggregate<
   constructor(name: string, aggColumns: readonly ColumnDeclaration[]) {
     super(name, undefined)
     this._aggColumns = aggColumns
+  }
+
+  /** Stays a `JsonAggregate`, so an outer join still makes its fields nullable. */
+  override as<const N2 extends string>(name: N2): JsonAggregate<N2, Shape, M> {
+    return this.clone({ _name: name }) as unknown as JsonAggregate<N2, Shape, M>
   }
 }
 
@@ -672,6 +774,8 @@ export class AllCols<
     this.columns = columns
   }
 }
+
+markSqlParts(Expr, Param, Ordering, ColumnDeclaration, AllCols)
 
 export type Selectable = AnyExpr | AllCols
 
@@ -786,13 +890,14 @@ export function param(name: string, type?: SqlType<unknown>): unknown {
  * A JavaScript value as an expression. It is sent as a bound parameter, never
  * spliced into the SQL.
  *
- * Give it a SQL type when Postgres has nothing else to infer one from, as in
- * a SELECT list: `val(1, t.int)` prints `CAST($1 AS int4)`.
+ * It is cast to a SQL type, because in a SELECT list, say, Postgres would
+ * otherwise take it for text: `val(1)` prints `CAST($1 AS int4)`. The type is
+ * worked out from the value unless you give one, as in `val("9.99", t.numeric)`.
  */
 export function val<T>(value: T): Expr<T, NoMeta, never>
 export function val<T>(value: NoInfer<T>, type: SqlType<T>): Expr<T, NoMeta, never>
 export function val(value: unknown, type?: SqlType<unknown>): unknown {
-  return new Literal(value, type)
+  return new Literal(value, type ?? sqlTypeOfValue(value))
 }
 
 type AllMeta<Cs extends readonly AnyExpr[]> = {
@@ -803,7 +908,15 @@ type AllMeta<Cs extends readonly AnyExpr[]> = {
   nulls: Cs[number]["_meta"]["nulls"]
 }
 
-function fold(op: "AND" | "OR", conditions: readonly Condition[]): any {
+type AllConditionMeta<Cs extends readonly ConditionArg[]> = {
+  tables: ConditionMeta<Cs[number]>["tables"]
+  params: Simplify<UnionToIntersection<ConditionMeta<Cs[number]>["params"]>>
+  bare: ConditionMeta<Cs[number]>["bare"]
+  agg: ConditionMeta<Cs[number]>["agg"]
+  nulls: ConditionMeta<Cs[number]>["nulls"]
+}
+
+function fold(op: "AND" | "OR", conditions: readonly unknown[]): any {
   const [first, ...rest] = conditions
   return rest.reduce<ExprNode>(
     (acc, cond) => new Logical(op, acc, cond as unknown as ExprNode),
@@ -811,21 +924,21 @@ function fold(op: "AND" | "OR", conditions: readonly Condition[]): any {
   )
 }
 
-export function and<const Cs extends readonly [Condition, ...Condition[]]>(
-  ...conditions: Cs
-): Expr<boolean | NullOf<Cs[number]["_type"]>, AllMeta<Cs>, never> {
+export function and<const Cs extends readonly [ConditionArg, ...ConditionArg[]]>(
+  ...conditions: { [I in keyof Cs]: CheckCondition<Cs[I]> }
+): Expr<boolean | NullOf<Cs[number]["_type"]>, AllConditionMeta<Cs>, never> {
   return fold("AND", conditions)
 }
 
-export function or<const Cs extends readonly [Condition, ...Condition[]]>(
-  ...conditions: Cs
-): Expr<boolean | NullOf<Cs[number]["_type"]>, AllMeta<Cs>, never> {
+export function or<const Cs extends readonly [ConditionArg, ...ConditionArg[]]>(
+  ...conditions: { [I in keyof Cs]: CheckCondition<Cs[I]> }
+): Expr<boolean | NullOf<Cs[number]["_type"]>, AllConditionMeta<Cs>, never> {
   return fold("OR", conditions)
 }
 
-export function not<C extends Condition>(
-  condition: C
-): Expr<C["_type"], C["_meta"], never> {
+export function not<C extends ConditionArg>(
+  condition: CheckCondition<C>
+): Expr<boolean | NullOf<C["_type"]>, ConditionMeta<C>, never> {
   return new Not(condition as unknown as ExprNode) as any
 }
 
@@ -844,11 +957,19 @@ export function exists<Q extends Subquery>(
 }
 
 /**
+ * COALESCE would hide the un-flattened selection that `OutType` needs. (And the
+ * obvious fallback, `[]`, is not sent as JSON by every driver.)
+ */
+type CheckCoalesce<E> = E extends { readonly _jsonShape: unknown }
+  ? "coalesce() cannot take a jsonAgg(); select it as it is and replace null in JavaScript"
+  : E
+
+/**
  * `COALESCE(value, fallback)`. With a literal or parameter fallback the result
  * can no longer be NULL, and no outer join can make it so.
  */
 export function coalesce<E extends AnyExpr, V extends Operand<E["_type"]>>(
-  value: E,
+  value: CheckCoalesce<E>,
   fallback: V
 ): Expr<
   NonNullable<E["_type"]> | OperandType<V>,
@@ -858,10 +979,7 @@ export function coalesce<E extends AnyExpr, V extends Operand<E["_type"]>>(
   >,
   never
 > {
-  return new Coalesce(
-    [value as unknown as ExprNode, operand(fallback)],
-    value.sqlType
-  ) as any
+  return new Coalesce([value as unknown as ExprNode, operand(fallback)]) as any
 }
 
 export function count(): Expr<number, AggMeta<NoMeta, never>, "count">
@@ -869,31 +987,27 @@ export function count<E extends AnyExpr>(
   expr: AggArg<E, unknown>
 ): Expr<number, AggMeta<E["_meta"], never>, "count">
 export function count(expr?: AnyExpr): unknown {
-  return new Aggregate("count", expr as ExprNode | undefined, widened.int8AsNumber)
-}
-
-function sumType(arg: AnyExpr): SqlType<unknown> {
-  switch (arg.sqlType?.pgName) {
-    case "int8":
-      return widened.numericAsBigInt
-    case "float8":
-      return t.float
-    case "int4":
-      return widened.int8AsNumber
-    default:
-      return widened.numericAsNumber
-  }
+  return new Aggregate("count", expr as ExprNode | undefined, computedNumber)
 }
 
 /**
  * `sum(expr)`. NULL when every input is NULL, and when there are no inputs at
  * all, so the result type only loses its `| null` in a grouped query over
  * columns that cannot themselves be NULL.
+ *
+ * Postgres sums `int8` as `numeric`. That is cast back to `int8`, so that a
+ * `bigint` here has the arithmetic of one.
  */
 export function sum<E extends AnyExpr>(
   expr: AggArg<E, number | bigint | null>
 ): Expr<E["_type"], AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>, "sum"> {
-  return new Aggregate("sum", expr as ExprNode, sumType(expr as AnyExpr)) as any
+  const type = computedFrom((expr as AnyExpr).sqlType)
+  return new Aggregate(
+    "sum",
+    expr as ExprNode,
+    type,
+    type === t.bigint ? type : undefined
+  ) as any
 }
 
 export function avg<E extends AnyExpr>(
@@ -903,17 +1017,20 @@ export function avg<E extends AnyExpr>(
   AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>,
   "avg"
 > {
-  return new Aggregate("avg", expr as ExprNode, widened.numericAsNumber) as any
+  return new Aggregate("avg", expr as ExprNode, computedNumber) as any
 }
 
+// The types `min()` and `max()` take are the ones Postgres has them for, which
+// leaves out `bool` and `json`. Spelled out twice so that an error lists them.
+
 export function min<E extends AnyExpr>(
-  expr: AggArg<E, unknown>
+  expr: AggArg<E, number | bigint | string | Date | null>
 ): Expr<E["_type"], AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>, "min"> {
   return new Aggregate("min", expr as ExprNode, (expr as AnyExpr).sqlType) as any
 }
 
 export function max<E extends AnyExpr>(
-  expr: AggArg<E, unknown>
+  expr: AggArg<E, number | bigint | string | Date | null>
 ): Expr<E["_type"], AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>, "max"> {
   return new Aggregate("max", expr as ExprNode, (expr as AnyExpr).sqlType) as any
 }
@@ -951,7 +1068,7 @@ export function sql<T>(type: SqlType<NonNullable<T>>) {
   ): Expr<T, RawMeta<V>, never> =>
     new RawSql(
       [...strings],
-      values.map(v => (isSqlPart(v) ? (v as ExprNode) : new Literal(v))),
+      values.map(v => operand(v) as ExprNode),
       type
     ) as any
 }

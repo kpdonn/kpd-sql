@@ -1,4 +1,5 @@
 import { PGlite } from "@electric-sql/pglite"
+import type { PGliteOptions } from "@electric-sql/pglite"
 import * as fs from "node:fs"
 import * as path from "node:path"
 
@@ -8,8 +9,11 @@ import * as path from "node:path"
  * builder prints is judged by the real parser and planner without anything
  * having to be installed or started.
  */
-export async function database(initScript: string): Promise<PGlite> {
-  const pg = new PGlite()
+export async function database(
+  initScript: string,
+  options: PGliteOptions = {}
+): Promise<PGlite> {
+  const pg = new PGlite(options)
   await pg.exec(fs.readFileSync(path.resolve(import.meta.dirname, initScript), "utf8"))
   return pg
 }

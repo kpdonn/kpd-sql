@@ -86,21 +86,22 @@ Postgres raises if the query is forced through anyway.
 columns for every row: a `@ts-expect-error` proves the types reject the query,
 and then the query is run to prove Postgres rejects it as well.
 
-| Mistake                                                               | Compile error                                                                                       | Postgres |
-| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | -------- |
-| Selecting, ordering by or filtering on an ungrouped column            | `Column "order.note" must appear in groupBy() or be used in an aggregate function`                  | `42803`  |
-| An aggregate in `where()`                                             | `Aggregate functions are not allowed in where(); use having()`                                      | `42803`  |
-| An aggregate in a join condition                                      | `Aggregate functions are not allowed in a join condition`                                           | `42803`  |
-| `sum(count())`                                                        | `Aggregate function calls cannot be nested`                                                         | `42803`  |
-| A column of a table that was never joined                             | `Table "customer" is not in the FROM clause`                                                        | `42P01`  |
-| A join condition that reads a table outside the join                  | `Table "product" is not part of this join`                                                          | `42P01`  |
-| The same table twice without an alias                                 | `Table "customer" is already part of this FROM clause; give one of them another name with .as("…")` | `42712`  |
-| `Customer.name.eq(Order.id)`, `sum(Product.name)`, `id.like(…)`       | an ordinary type mismatch, on the argument                                                          | `42883`  |
-| `in()` with a subquery of two columns                                 | `A subquery used with in() must select exactly one column`                                          | `42601`  |
-| `SELECT DISTINCT` ordered by something it does not select             | `SELECT DISTINCT can only be ordered by columns in its select list`                                 | `42P10`  |
-| An `INSERT` that omits a `NOT NULL` column with no default            | `Property 'price' is missing in type …`                                                             | `23502`  |
-| `NULL` written to a `NOT NULL` column                                 | `Type 'null' is not assignable to type …`                                                           | `23502`  |
-| `execute({ min: "plenty" })` for a parameter compared with an integer | `Type 'string' is not assignable to type 'number'`                                                  | `22P02`  |
+| Mistake                                                                              | Compile error                                                                                       | Postgres |
+| ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- | -------- |
+| Selecting, ordering by or filtering on an ungrouped column                           | `Column "order.note" must appear in groupBy() or be used in an aggregate function`                  | `42803`  |
+| An aggregate in `where()`                                                            | `Aggregate functions are not allowed in where(); use having()`                                      | `42803`  |
+| An aggregate in a join condition                                                     | `Aggregate functions are not allowed in a join condition`                                           | `42803`  |
+| `sum(count())`                                                                       | `Aggregate function calls cannot be nested`                                                         | `42803`  |
+| A column of a table that was never joined                                            | `Table "customer" is not in the FROM clause`                                                        | `42P01`  |
+| A join condition that reads a table outside the join                                 | `Table "product" is not part of this join`                                                          | `42P01`  |
+| The same table twice without an alias                                                | `Table "customer" is already part of this FROM clause; give one of them another name with .as("…")` | `42712`  |
+| `Customer.name.eq(Order.id)`, `sum(Product.name)`, `min(Customer.vip)`, `id.like(…)` | an ordinary type mismatch, on the argument                                                          | `42883`  |
+| Two `with()` queries of the same name                                                | `This query already has a with() named "orders"`                                                    | `42712`  |
+| `in()` with a subquery of two columns                                                | `A subquery used with in() must select exactly one column`                                          | `42601`  |
+| `SELECT DISTINCT` ordered by something it does not select                            | `SELECT DISTINCT can only be ordered by columns in its select list`                                 | `42P10`  |
+| An `INSERT` that omits a `NOT NULL` column with no default                           | `Property 'price' is missing in type …`                                                             | `23502`  |
+| `NULL` written to a `NOT NULL` column                                                | `Type 'null' is not assignable to type …`                                                           | `23502`  |
+| `execute({ min: "plenty" })` for a parameter compared with an integer                | `Type 'string' is not assignable to type 'number'`                                                  | `22P02`  |
 
 A few checks are stricter than SQL, deliberately:
 
@@ -110,6 +111,10 @@ A few checks are stricter than SQL, deliberately:
   called, so touching every row has to be asked for by name;
 - an expression in a select list needs a name
   (`This expression has no output name; give it one with .as("name")`);
+- `.not` has to be followed by a comparison, as in `Customer.id.not.eq(1)`. A
+  finished condition is negated with `not(condition)`; `where(condition.not)`
+  is a compile error, and an error thrown before anything is sent if the types
+  were bypassed;
 - `param()` takes a string literal, so that the name can become a key of what
   `execute()` asks for. Leaving a parameter out is a compile error
   (`Property 'min' is missing in type '{ sku: string; }' but required in type
@@ -128,28 +133,30 @@ when its table is on the optional side of a `leftJoin`, `rightJoin` or
 `fullJoin`, or when it comes through a CTE or derived table whose column was
 nullable. An expression over a nullable operand is nullable too, as it is in
 SQL: `Customer.referredBy.eq(1)` is `boolean | null`, because `NULL = 1` is
-`NULL`. `isNull`, `isNotNull` and `coalesce(x, fallback)` are never nullable.
-`count()` is never nullable; `sum`, `avg`, `min` and `max` are nullable in a
-query with no `GROUP BY` (over zero rows they are `NULL`) and otherwise follow
-their argument.
+`NULL`. `x.in(subquery)` is nullable when the subquery's column is. `isNull`,
+`isNotNull` and `coalesce(x, fallback)` are never nullable. `count()` is never
+nullable; `sum`, `avg`, `min` and `max` are nullable in a query with no
+`GROUP BY` (over zero rows they are `NULL`) and otherwise follow their argument.
 
 **Values.** The Postgres plugin decodes each column to the TypeScript type it
 declares, whatever the driver hands over:
 
-| SQL type                       | TypeScript | Why                                                 |
-| ------------------------------ | ---------- | --------------------------------------------------- |
-| `t.int`, `t.float`             | `number`   |                                                     |
-| `t.bigint`                     | `bigint`   | drivers return `int8` as a string or a lossy number |
-| `t.numeric`                    | `string`   | arbitrary precision does not fit in a double        |
-| `t.text`, `t.uuid`             | `string`   |                                                     |
-| `t.bool`                       | `boolean`  |                                                     |
-| `t.date`, `t.timestamp(tz)`    | `Date`     |                                                     |
-| `t.json<T>()`, `t.jsonb<T>()`  | `T`        |                                                     |
-| `count()`, `sum(int)`, `avg()` | `number`   | Postgres widens these to `int8` / `numeric`         |
-| `sum(bigint)`                  | `bigint`   |                                                     |
+| SQL type                       | TypeScript | Why                                                                                        |
+| ------------------------------ | ---------- | ------------------------------------------------------------------------------------------ |
+| `t.int`, `t.float`             | `number`   |                                                                                            |
+| `t.bigint`                     | `bigint`   | drivers return `int8` as a string or a lossy number                                        |
+| `t.numeric`                    | `string`   | arbitrary precision does not fit in a double                                               |
+| `t.text`, `t.uuid`             | `string`   |                                                                                            |
+| `t.bool`                       | `boolean`  |                                                                                            |
+| `t.date`, `t.timestamp(tz)`    | `Date`     |                                                                                            |
+| `t.json<T>()`, `t.jsonb<T>()`  | `T`        |                                                                                            |
+| `count()`, `sum(int)`, `avg()` | `number`   | Postgres widens these to `int8` / `numeric`                                                |
+| arithmetic on `number`s        | `number`   | `int4 - numeric` is a `numeric`                                                            |
+| `sum(bigint)`                  | `bigint`   | Postgres widens it to `numeric`; it is cast back to `int8`, so a sum past 2^63 is an error |
 
 Inside `jsonAgg`, values have been through JSON, and are typed that way: a
-date is a `string` there, not a `Date`.
+date is a `string` there, not a `Date`. A `t.numeric` is cast to text on the way
+in, so it is the same `string` there as anywhere else.
 
 ## The rest of the API, briefly
 
@@ -207,13 +214,19 @@ sql(t.text)`upper(${Product.sku}) || ${"!"}`.as("shout")
 
 Also there: `having`, `distinct`, `orderBy` with `.asc` / `.desc` /
 `.nullsFirst` / `.nullsLast`, `limit` and `offset`; `eq ne lt lte gt gte like
-ilike in between isNull isNotNull not`; `plus minus times dividedBy`; `cast`;
-`and()`, `or()`, `not()`, `coalesce()`, `val()`; `count sum avg min max
-jsonAgg`.
+ilike in between isNull isNotNull`, each also after `.not`; `plus minus times
+dividedBy`; `cast`; `and()`, `or()`, `not()`, `coalesce()`, `val()`; `count sum
+avg min max jsonAgg`.
 
-Every value is sent as a bound parameter, never written into the SQL text.
+Every value is sent as a bound parameter, never written into the SQL text. That
+includes objects bound for a JSON column, whatever their keys are. `val(x)` also
+casts its parameter, to a type taken from the JavaScript value unless one is
+given: `val(1)` is an `int4` and `val("a")` is `text`, so a uuid or a numeric
+needs `val("9.99", t.numeric)`.
+
 Names (tables, columns, aliases, `jsonAgg` keys) are written as quoted
-identifiers or string literals, with quotes escaped.
+identifiers or string literals, with quotes escaped. An identifier longer than
+63 bytes, which Postgres would cut short, is an error.
 
 `PgPlugin.init()` takes anything with a `query(text, values)` method. A `pg`
 `Pool`, `Client` or `PoolClient` fits as it is, and so do a PGlite instance and
@@ -232,6 +245,17 @@ a PGlite transaction
 - `jsonAgg` over a left join that matched nothing gives `[{ … all null … }]`,
   as `json_agg` does. The types say every field is nullable, but not that the
   array might be that one phantom row.
+- `t.numeric` is a plain `string` to the type system, so it can be compared
+  with, or coalesced to, text. Postgres rejects both.
+- `Product.stock.gt(2.5)` compiles, and Postgres rejects a fraction for an
+  integer column. TypeScript has one number type.
+- A CTE's table object can be used in a query that does not carry its `with()`,
+  and a CTE named like a real table shadows it.
+- An output column of a CTE or derived table cannot be named like a table
+  object's own members (`join`, `as`, …). That is an error thrown when the table
+  is built, not a compile error.
+- `jsonAgg` produces `json`, which has no equality in Postgres, so it cannot be
+  used with `distinct()` or `orderBy()`. The types allow it.
 - A `bigint` inside `jsonAgg` passes through JSON, and loses precision past
   2^53 like any other JSON number.
 - Not here at all: `UNION`, window functions, `ON CONFLICT`, `INSERT … SELECT`,
@@ -380,6 +404,7 @@ WebAssembly, so every query is parsed, planned and executed by the real thing.
 | `test/pg/petclinic`, `test/pg/college` | the 2018 queries, run and snapshotted                                                                                 |
 | `test/legacy-2018/parity.test.ts`      | today's SQL and rows against the 2018 snapshots                                                                       |
 | `test/pg/shop/shop.test.ts`            | everything added since: printed SQL, returned rows and (with `expectTypeOf`) the inferred row type                    |
+| `test/pg/shop/regressions.test.ts`     | bugs found by review, each with the test that would have found it                                                     |
 | `test/pg/shop/agreement.test.ts`       | the types and Postgres reject the same queries                                                                        |
 | `test/types` over `typings-tests/`     | `*.no-errors.ts` compile cleanly; in `*.expect-errors.ts` every case fails with its expected message and nothing else |
 

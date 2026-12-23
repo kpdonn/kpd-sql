@@ -80,142 +80,262 @@ TS2684: The 'this' context of type 'Column<"customer", "name", string, false, "n
   Types of property '_type' are incompatible.
     Type 'string' is not assignable to type 'number | bigint | null'.
 
-select.expect-errors.ts:67:30
+select.expect-errors.ts:68:27
+    db.from(Customer).where(Customer.vip.not)
+                            ^
+TS2345: Argument of type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)" | ((sq: BeforeFrom<{ with: {}; from: "customer"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; cols: never; distinct: false; }>) => "Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)")'.
+
+select.expect-errors.ts:71:27
+    db.from(Customer).where(Customer.id.eq(1).not)
+                            ^
+TS2345: Argument of type 'NotPrefix<boolean, { tables: "customer"; params: {}; bare: "customer.id"; agg: false; nulls: "customer"; }>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)" | ((sq: BeforeFrom<{ with: {}; from: "customer"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; cols: never; distinct: false; }>) => "Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)")'.
+
+select.expect-errors.ts:74:44
+    db.from(Customer).where(Customer.vip.and(Customer.id.eq(1).not))
+                                             ^
+TS2345: Argument of type 'NotPrefix<boolean, { tables: "customer"; params: {}; bare: "customer.id"; agg: false; nulls: "customer"; }>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"'.
+
+select.expect-errors.ts:77:49
+    db.from(Customer).where(tsql.or(Customer.vip, Customer.id.eq(1).not))
+                                                  ^
+TS2345: Argument of type 'NotPrefix<boolean, { tables: "customer"; params: {}; bare: "customer.id"; agg: false; nulls: "customer"; }>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"'.
+
+select.expect-errors.ts:80:36
+    db.from(Customer).where(tsql.not(Customer.vip.not))
+                                     ^
+TS2345: Argument of type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"'.
+
+select.expect-errors.ts:83:32
+    db.from(Customer.join(Order, Order.customerId.eq(Customer.id).not))
+                                 ^
+TS2345: Argument of type 'NotPrefix<boolean, { tables: "customer" | "order"; params: {}; bare: "customer.id" | "order.customerId"; agg: false; nulls: "customer" | "order"; }>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"'.
+
+select.expect-errors.ts:86:45
+    db.from(Order).groupBy([Order.id]).having(tsql.count().gt(1).not)
+                                              ^
+TS2345: Argument of type 'NotPrefix<boolean, { tables: never; params: {}; bare: never; agg: boolean; nulls: never; }>' is not assignable to parameter of type '"Nothing follows .not; put a comparison after it, or negate a whole condition with not(condition)"'.
+
+select.expect-errors.ts:89:44
+    db.from(Customer).where(Customer.vip.not.and(Customer.id.eq(1)))
+                                             ^
+TS2339: Property 'and' does not exist on type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>'.
+
+select.expect-errors.ts:92:47
+    db.from(Customer).columns([Customer.vip.not.as("n")])
+                                                ^
+TS2339: Property 'as' does not exist on type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>'.
+
+select.expect-errors.ts:95:44
+    db.from(Customer).where(Customer.vip.not.not.eq(true))
+                                             ^
+TS2339: Property 'not' does not exist on type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>'.
+
+select.expect-errors.ts:98:30
+    db.from(Customer).columns([Customer.vip.not])
+                               ^
+TS2322: Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to type 'Selectable'.
+  Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to type 'AnyExpr'.
+    Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is missing the following properties from type 'Expr<unknown, Meta, string>': sqlKind, _name, sqlType, _negated, and 14 more.
+
+select.expect-errors.ts:101:43
+    db.from(Customer).where(Customer.vip.eq(Customer.vip.not))
+                                            ^
+TS2345: Argument of type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is not assignable to parameter of type 'Operand<boolean>'.
+  Type 'NotPrefix<boolean, ColumnMeta<"customer", "vip">>' is missing the following properties from type 'Expr<boolean | null, Meta, string>': sqlKind, _name, sqlType, _negated, and 14 more.
+
+select.expect-errors.ts:105:27
+    db.from(Customer).where(Customer.id.not.like("1%"))
+                            ^
+TS2684: The 'this' context of type 'NotPrefix<number, ColumnMeta<"customer", "id">>' is not assignable to method's 'this' of type 'NotPrefix<string | null, Meta>'.
+  Type 'number' is not assignable to type 'string'.
+
+select.expect-errors.ts:108:46
+    db.from(Customer).where(Customer.id.not.eq("1"))
+                                               ^
+TS2345: Argument of type 'string' is not assignable to parameter of type 'Operand<number>'.
+
+select.expect-errors.ts:112:27
+    db.from(Customer).where(5)
+                            ^
+TS2345: Argument of type 'number' is not assignable to parameter of type 'Condition<Meta> | ((sq: BeforeFrom<{ with: {}; from: "customer"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; cols: never; distinct: false; }>) => Condition<Meta>)'.
+
+select.expect-errors.ts:115:44
+    db.from(Customer).where(Customer.vip.and(5))
+                                             ^
+TS2345: Argument of type 'number' is not assignable to parameter of type 'Condition<Meta>'.
+
+select.expect-errors.ts:120:30
     db.from(Customer).groupBy([Order.customerId])
                                ^
 TS2322: Type 'Column<"order", "customerId", number, false, "customerId">' is not assignable to type '"Table \"order\" is not in the FROM clause"'.
 
-select.expect-errors.ts:70:53
+select.expect-errors.ts:123:53
     db.from(Order).groupBy([Order.customerId]).having(Order.note.isNotNull)
                                                       ^
 TS2345: Argument of type 'Expr<boolean, { tables: "order"; params: {}; bare: "order.note"; agg: false; nulls: never; }, never>' is not assignable to parameter of type '"Column \"order.note\" must appear in groupBy() or be used in an aggregate function"'.
 
-select.expect-errors.ts:76:15
+select.expect-errors.ts:129:15
     .orderBy([Order.placedOn])
               ^
 TS2322: Type 'Column<"order", "placedOn", Date, false, "placedOn">' is not assignable to type '"Column \"order.placedOn\" must appear in groupBy() or be used in an aggregate function"'.
 
-select.expect-errors.ts:79:47
+select.expect-errors.ts:132:47
     db.from(Order).columns([Order.id]).orderBy([tsql.count().desc])
                                                 ^
 TS2322: Type 'Ordering<Expr<number, { tables: never; params: {}; bare: never; agg: true; nulls: never; }, "count">>' is not assignable to type '"Cannot order a query that selects no aggregates by an aggregate"'.
 
-select.expect-errors.ts:82:47
+select.expect-errors.ts:135:47
     db.from(Order).columns([Order.id]).orderBy([Customer.name])
                                                 ^
 TS2322: Type 'Column<"customer", "name", string, false, "name">' is not assignable to type '"Table \"customer\" is not in the FROM clause"'.
 
-select.expect-errors.ts:87:47
+select.expect-errors.ts:140:47
     db.from(Order).columns([Order.id]).columns([tsql.count()])
                                                 ^
 TS2322: Type 'Expr<number, { tables: never; params: {}; bare: never; agg: true; nulls: never; }, "count">' is not assignable to type '"Column \"order.id\" must appear in groupBy() or be used in an aggregate function"'.
 
-select.expect-errors.ts:90:36
+select.expect-errors.ts:143:36
     db.from(Order).columns([tsql.sum(tsql.count())])
                                      ^
 TS2345: Argument of type 'Expr<number, { tables: never; params: {}; bare: never; agg: true; nulls: never; }, "count">' is not assignable to parameter of type '"Aggregate function calls cannot be nested"'.
 
-select.expect-errors.ts:93:38
+select.expect-errors.ts:146:38
     db.from(Product).columns([tsql.sum(Product.name)])
                                        ^
 TS2345: Argument of type 'Column<"product", "name", string, false, "name">' is not assignable to parameter of type 'Expr<number | bigint | null, Meta, string>'.
   Types of property '_type' are incompatible.
     Type 'string' is not assignable to type 'number | bigint | null'.
 
-select.expect-errors.ts:98:29
+select.expect-errors.ts:149:39
+    db.from(Customer).columns([tsql.min(Customer.vip)])
+                                        ^
+TS2345: Argument of type 'Column<"customer", "vip", boolean, false, "vip">' is not assignable to parameter of type 'Expr<string | number | bigint | Date | null, Meta, string>'.
+  Types of property '_type' are incompatible.
+    Type 'boolean' is not assignable to type 'string | number | bigint | Date | null'.
+
+select.expect-errors.ts:152:39
+    db.from(Customer).columns([tsql.max(Customer.prefs)])
+                                        ^
+TS2345: Argument of type 'Column<"customer", "prefs", { newsletter: boolean; } | null, false, "prefs">' is not assignable to parameter of type 'Expr<string | number | bigint | Date | null, Meta, string>'.
+  Types of property '_type' are incompatible.
+    Type '{ newsletter: boolean; } | null' is not assignable to type 'string | number | bigint | Date | null'.
+      Type '{ newsletter: boolean; }' is not assignable to type 'string | number | bigint | Date | null'.
+
+select.expect-errors.ts:155:36
+    db.from(Order).columns([tsql.max(tsql.count())])
+                                     ^
+TS2345: Argument of type 'Expr<number, { tables: never; params: {}; bare: never; agg: true; nulls: never; }, "count">' is not assignable to parameter of type '"Aggregate function calls cannot be nested"'.
+
+select.expect-errors.ts:159:19
+    tsql.coalesce(tsql.jsonAgg("orders", [Order.id]), []).as("orders"),
+                  ^
+TS2345: Argument of type 'JsonAggregate<"orders", { id: Column<"order", "id", number, true, "id">; }, { tables: "order"; params: {}; bare: never; agg: true; nulls: "(no GROUP BY)"; }>' is not assignable to parameter of type '"coalesce() cannot take a jsonAgg(); select it as it is and replace null in JavaScript"'.
+
+select.expect-errors.ts:165:29
     db.from(Product).columns([Product.stock.times(2)])
                               ^
 TS2322: Type 'Expr<number, { tables: "product"; params: {}; bare: "product.stock"; agg: false; nulls: "product"; }, never>' is not assignable to type '"This expression has no output name; give it one with .as(\"name\")"'.
 
-select.expect-errors.ts:101:28
+select.expect-errors.ts:168:28
     db.from(Product).columns([])
                              ^
 TS2345: Argument of type '[]' is not assignable to parameter of type 'readonly [Selectable, ...Selectable[]]'.
   Source has 0 element(s) but target requires 1.
 
-select.expect-errors.ts:104:51
+select.expect-errors.ts:171:51
     db.from(Product).columns([Product.id]).columns([Product.id])
                                                     ^
 TS2322: Type 'Column<"product", "id", number, true, "id">' is not assignable to type '"Duplicate output column \"id\""'.
 
-select.expect-errors.ts:107:48
+select.expect-errors.ts:174:48
     db.from(Product).columns([Product.id]).limit("5")
                                                  ^
 TS2345: Argument of type 'string' is not assignable to parameter of type 'number | Param<string>'.
 
-select.expect-errors.ts:110:66
+select.expect-errors.ts:177:66
     db.from(Order).columns([Order.customerId]).distinct().orderBy([Order.placedOn])
                                                                    ^
 TS2322: Type 'Column<"order", "placedOn", Date, false, "placedOn">' is not assignable to type '"SELECT DISTINCT can only be ordered by columns in its select list"'.
 
-select.expect-errors.ts:121:15
+select.expect-errors.ts:188:15
     .orderBy([Product.stock.times(2)])
               ^
 TS2322: Type 'Expr<number, { tables: "product"; params: {}; bare: "product.stock"; agg: false; nulls: "product"; }, never>' is not assignable to type '"SELECT DISTINCT can only be ordered by columns in its select list"'.
 
-select.expect-errors.ts:124:64
+select.expect-errors.ts:191:64
     db.from(Product).columns([Product.id]).orderBy([Product.id]).where(Product.id.eq(1))
                                                                  ^
 TS2339: Property 'where' does not exist on type 'AfterOrderBy<{ with: {}; from: "product"; optional: never; params: {}; grouped: never; groupedPk: never; row: { id: number; }; agg: false; bare: "product.id"; cols: "product.id"; distinct: false; }>'.
 
-select.expect-errors.ts:127:51
+select.expect-errors.ts:194:51
     db.from(Product).columns([Product.id]).limit(1).orderBy([Product.id])
                                                     ^
 TS2339: Property 'orderBy' does not exist on type 'AfterLimit<{ with: {}; from: "product"; optional: never; params: {}; grouped: never; groupedPk: never; row: { id: number; }; agg: false; bare: "product.id"; cols: "product.id"; distinct: false; }>'.
 
-select.expect-errors.ts:131:22
+select.expect-errors.ts:198:22
     sq.from(sq.table.nope)
                      ^
 TS2339: Property 'nope' does not exist on type '{ recent: Table<"recent", "recent", DefsOfRow<{ id: number; }>>; }'.
 
-select.expect-errors.ts:135:21
+select.expect-errors.ts:202:21
     db.with("recent", db.from(Order))
                       ^
 TS2345: Argument of type 'AfterFrom<{ with: {}; from: "order"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; cols: never; distinct: false; }>' is not assignable to parameter of type '"A query used in with() must select at least one column"'.
 
-select.expect-errors.ts:138:45
+select.expect-errors.ts:206:5
+    "recent",
+    ^
+TS2345: Argument of type '"recent"' is not assignable to parameter of type '"This query already has a with() named \"recent\""'.
+
+select.expect-errors.ts:211:45
     db.from(Customer).where(sq => tsql.exists(sq.from(Order)))
                                               ^
 TS2345: Argument of type 'AfterFrom<{ with: {}; from: "customer" | "order"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; cols: never; distinct: false; }>' is not assignable to parameter of type '"A subquery used with exists() must select at least one column"'.
 
-select.expect-errors.ts:150:9
+select.expect-errors.ts:223:9
     const referrer: string = rows[0]!.referrer
           ^
 TS2322: Type 'string | null' is not assignable to type 'string'.
   Type 'null' is not assignable to type 'string'.
 
-select.expect-errors.ts:153:12
+select.expect-errors.ts:226:12
     rows[0]!.email
              ^
 TS2339: Property 'email' does not exist on type '{ name: string; referrer: string | null; }'.
 
-select.expect-errors.ts:161:9
+select.expect-errors.ts:234:9
     const sum: number = total!.sum
           ^
 TS2322: Type 'number | null' is not assignable to type 'number'.
   Type 'null' is not assignable to type 'number'.
 
-select.expect-errors.ts:171:9
+select.expect-errors.ts:246:9
+    const id: number = rows[0]!.history[0]!.id
+          ^
+TS2322: Type 'number | null' is not assignable to type 'number'.
+  Type 'null' is not assignable to type 'number'.
+
+select.expect-errors.ts:256:9
     query.execute()
           ^
 TS2554: Expected 1 arguments, but got 0.
 
-select.expect-errors.ts:174:17
+select.expect-errors.ts:259:17
     query.execute({ sku: "KB-01" })
                   ^
 TS2741: Property 'min' is missing in type '{ sku: string; }' but required in type '{ min: number; sku: string; }'.
 
-select.expect-errors.ts:177:33
+select.expect-errors.ts:262:33
     query.execute({ sku: "KB-01", min: "3" })
                                   ^
 TS2322: Type 'string' is not assignable to type 'number'.
 
-select.expect-errors.ts:184:16
+select.expect-errors.ts:269:16
     .execute({ x: 1 })
                ^
 TS2322: Type 'number' is not assignable to type 'never'.
 
-select.expect-errors.ts:189:57
+select.expect-errors.ts:274:57
     table({ name: "broken", columns: { id: column(t.int), join: column(t.text) } })
                                                           ^
 TS2322: Type 'ColumnDef<string, false, false>' is not assignable to type '"\"join\" cannot be a column name: table objects already have a member with that name"'.

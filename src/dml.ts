@@ -1,8 +1,9 @@
-import { ColumnDeclaration, expandSelection, isSqlPart, Literal } from "./expr.ts"
+import { ColumnDeclaration, expandSelection, operand } from "./expr.ts"
 import type {
   AnyExpr,
+  CheckCondition,
   Column,
-  Condition,
+  ConditionArg,
   Expr,
   ExprNode,
   Flatten,
@@ -110,13 +111,14 @@ type WriteParams<P, V, C extends ColumnDefs> = MergeParams<
   Simplify<UnionToIntersection<ValueParams<V, C>>>
 >
 
-type CheckDmlWhere<W extends Condition, A extends string> = [
-  Outside<W["_meta"]["tables"], A>,
-] extends [never]
-  ? true extends W["_meta"]["agg"]
-    ? "Aggregate functions are not allowed in where()"
-    : W
-  : `Table "${Outside<W["_meta"]["tables"], A>}" is not the table being modified`
+type CheckDmlWhere<W extends ConditionArg, A extends string> = CheckCondition<
+  W,
+  [Outside<W["_meta"]["tables"], A>] extends [never]
+    ? true extends W["_meta"]["agg"]
+      ? "Aggregate functions are not allowed in where()"
+      : W
+    : `Table "${Outside<W["_meta"]["tables"], A>}" is not the table being modified`
+>
 
 type CheckReturning<I, R extends readonly unknown[], Index, A extends string> =
   string extends NamesOf<I> ? I : CheckNamedReturning<I, R, Index, A>
@@ -176,10 +178,6 @@ abstract class WriteBuilder<P extends object, Row> {
   private compile(): CompiledQuery {
     return (this.compiled ??= this.plugin.compile(this.node()))
   }
-}
-
-function writeValue(value: unknown): ExprNode | Param {
-  return isSqlPart(value) ? (value as ExprNode | Param) : new Literal(value)
 }
 
 function columnOf(table: AnyTable, key: string): Column {
@@ -254,12 +252,16 @@ export class InsertBuilder<
         this.rows.flatMap(row => Object.keys(row).filter(key => row[key] !== undefined))
       ),
     ]
+    if (keys.length === 0 && this.rows.length > 1) {
+      // DEFAULT VALUES inserts one row. For more, some column has to be named.
+      keys.push(...Object.keys(this.table._tableColumns).slice(0, 1))
+    }
     return {
       sqlKind: "insert",
       table: this.table,
       columns: keys.map(key => columnOf(this.table, key)),
       rows: this.rows.map(row =>
-        keys.map(key => (row[key] === undefined ? undefined : writeValue(row[key])))
+        keys.map(key => (row[key] === undefined ? undefined : operand(row[key])))
       ),
       returning: this.returned,
     }
@@ -303,7 +305,7 @@ export class UpdateBuilder<
   ): Pick<UpdateBuilder<A, C, WriteParams<P, V, C>, never>, "where" | "allRows"> {
     const assignments = Object.entries(values as Record<string, unknown>)
       .filter(([, value]) => value !== undefined)
-      .map(([key, value]) => [columnOf(this.table, key), writeValue(value)] as const)
+      .map(([key, value]) => [columnOf(this.table, key), operand(value)] as const)
     if (assignments.length === 0) throw new Error("set() needs at least one column")
     return new UpdateBuilder(
       this.plugin,
@@ -314,7 +316,7 @@ export class UpdateBuilder<
     )
   }
 
-  where<W extends Condition>(
+  where<W extends ConditionArg>(
     condition: CheckDmlWhere<W, A>
   ): Pick<
     UpdateBuilder<A, C, MergeParams<P, W["_meta"]["params"]>, never>,
@@ -391,7 +393,7 @@ export class DeleteBuilder<
     this.returned = returned
   }
 
-  where<W extends Condition>(
+  where<W extends ConditionArg>(
     condition: CheckDmlWhere<W, A>
   ): Pick<
     DeleteBuilder<A, C, MergeParams<P, W["_meta"]["params"]>, never>,

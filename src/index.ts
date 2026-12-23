@@ -48,6 +48,7 @@ export type {
   Condition,
   Meta,
   NoMeta,
+  NotPrefix,
   Operand,
   OutType,
   Selectable,

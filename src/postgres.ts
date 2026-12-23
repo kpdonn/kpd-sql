@@ -1,7 +1,9 @@
 import type { GroupBy, SelectNode, WithClause } from "./builder.ts"
 import type { DeleteNode, InsertNode, UpdateNode } from "./dml.ts"
+import { Expr, isSqlPart } from "./expr.ts"
 import type { ColumnDeclaration, ExprNode, Ordering, Param } from "./expr.ts"
 import type { CompiledQuery, QueryResult, Slot, SqlPlugin, Statement } from "./plugin.ts"
+import { t } from "./sql-types.ts"
 import type { FromNode } from "./table.ts"
 
 /**
@@ -28,7 +30,7 @@ export class PgPlugin implements SqlPlugin {
 
   compile(statement: Statement): CompiledQuery {
     const printer = new Printer()
-    const text = printer.print(statement)
+    const text = printer.statement(statement)
     const outputs =
       statement.sqlKind === "selectStatement"
         ? statement.state.selColumns
@@ -57,11 +59,24 @@ type SqlPart =
   | WithClause
   | GroupBy
   | SelectNode
-  | InsertNode
-  | UpdateNode
-  | DeleteNode
 
-const ident = (name: string) => `"${name.replaceAll('"', '""')}"`
+const maxNameBytes = 63
+const utf8 = new TextEncoder()
+
+function ident(name: string): string {
+  // Postgres would cut it short, and the column would come back under another name.
+  if (utf8.encode(name).length > maxNameBytes) {
+    throw new Error(
+      `"${name}" is too long for a name: Postgres keeps only the first ${maxNameBytes} bytes`
+    )
+  }
+  return `"${name.replaceAll('"', '""')}"`
+}
+
+/** For error messages. Leaves the value out, since it may be somebody's data. */
+const describe = (it: unknown) =>
+  isSqlPart(it) ? it.sqlKind : it === null ? "null" : typeof it
+
 const text = (value: string) => `'${value.replaceAll("'", "''")}'`
 
 class Printer {
@@ -89,7 +104,56 @@ class Printer {
     return parts.map(part => this.print(part)).join(separator)
   }
 
-  print(it: SqlPart): string {
+  /**
+   * Prints an operand of a comparison, IN, BETWEEN, IS NULL or arithmetic.
+   * One that is itself a condition is parenthesised: `a = b > c` is a syntax
+   * error, and `a AND b = c` means something else.
+   */
+  private operand(it: SqlPart): string {
+    switch (it.sqlKind) {
+      case "comparison":
+      case "in":
+      case "between":
+      case "nullCheck":
+      case "not":
+      case "logical":
+        return `(${this.print(it)})`
+      default:
+        return this.print(it)
+    }
+  }
+
+  /** A field of a `json_build_object`. JSON would turn a numeric into a double. */
+  private jsonField(col: ExprNode): string {
+    const value = this.print(col)
+    return col.sqlType === t.numeric ? `CAST(${value} AS text)` : value
+  }
+
+  statement(it: Statement): string {
+    switch (it.sqlKind) {
+      case "selectStatement":
+        return this.print(it)
+      case "insert":
+        return this.insert(it)
+      case "update":
+        return this.update(it)
+      case "delete":
+        return this.delete(it)
+    }
+  }
+
+  private print(it: SqlPart): string {
+    // The types rule both of these out. If they were bypassed, stop here: the
+    // first would put a caller's data into the SQL, and the second would run
+    // the query without the negation it was written with.
+    if (!isSqlPart(it)) {
+      throw new Error(`This is not a SQL expression: ${describe(it)}`)
+    }
+    if (it instanceof Expr && Expr.hasPendingNot(it)) {
+      throw new Error(
+        "Nothing follows .not: put a comparison after it, as in x.not.eq(y), or negate a whole condition with not(condition)"
+      )
+    }
     switch (it.sqlKind) {
       case "join":
         return `( ${this.print(it.left)} ${it.joinType} ${this.print(it.right)} ON ${this.print(it.onCondition)} )`
@@ -119,34 +183,37 @@ class Printer {
       case "columnDeclaration":
         return `${this.print(it.col)} as ${ident(it.col._name)}`
       case "comparison":
-        return `${this.print(it.left)} ${it.op} ${this.print(it.right)}`
+        return `${this.operand(it.left)} ${it.op} ${this.operand(it.right)}`
       case "in":
-        return `${this.print(it.left)} = ANY (${this.print(it.right as SqlPart)})`
+        return `${this.operand(it.left)} = ANY (${this.print(it.right as SqlPart)})`
       case "between":
-        return `${this.print(it.target)} BETWEEN ${this.print(it.low)} AND ${this.print(it.high)}`
+        return `${this.operand(it.target)} BETWEEN ${this.operand(it.low)} AND ${this.operand(it.high)}`
       case "nullCheck":
-        return `${this.print(it.target)} IS ${it.isNullCheck ? "NULL" : "NOT NULL"}`
+        return `${this.operand(it.target)} IS ${it.isNullCheck ? "NULL" : "NOT NULL"}`
       case "exists":
         return `EXISTS (${this.print(it.query as SelectNode)})`
       case "arithmetic":
-        return `(${this.print(it.left)} ${it.op} ${this.print(it.right)})`
+        return `(${this.operand(it.left)} ${it.op} ${this.operand(it.right)})`
       case "cast":
         return `CAST(${this.print(it.target)} AS ${it.to.pgName})`
       case "coalesce":
         return `COALESCE(${this.list(it.args)})`
       case "rawSql":
-        // Parenthesised, so the fragment keeps its meaning whatever operator it lands next to.
+        // Parenthesised, so the fragment keeps its meaning whatever operator it
+        // lands next to, and for the same reason so is a condition placed in it.
         return `(${it.strings
           .map((chunk, i) => {
             const value = it.values[i]
-            return value ? chunk + this.print(value) : chunk
+            return value ? chunk + this.operand(value) : chunk
           })
           .join("")})`
-      case "aggregate":
-        return `${it.funcName}(${it.arg ? this.print(it.arg) : "*"})`
+      case "aggregate": {
+        const call = `${it.funcName}(${it.arg ? this.print(it.arg) : "*"})`
+        return it.castTo ? `CAST(${call} AS ${it.castTo.pgName})` : call
+      }
       case "jsonAggregate":
         return `${it.funcName}(json_build_object(${it._aggColumns
-          .map(x => `${text(x.col._name)}, ${this.print(x.col)}`)
+          .map(x => `${text(x.col._name)}, ${this.jsonField(x.col)}`)
           .join(", ")}))`
       case "groupBy":
         return this.list(it.columns)
@@ -162,12 +229,8 @@ class Printer {
         return `${ident(it.alias)} AS (${this.print(it.withQuery)})`
       case "selectStatement":
         return this.select(it)
-      case "insert":
-        return this.insert(it)
-      case "update":
-        return this.update(it)
-      case "delete":
-        return this.delete(it)
+      default:
+        throw new Error(`This cannot be printed here: ${describe(it)}`)
     }
   }
 

@@ -150,6 +150,16 @@ describe("undefined_table, duplicate_alias", () => {
       .from(Customer.join(Customer, Customer.referredBy.eq(Customer.id)))
       .columns([Customer.id])
   )
+
+  rejected("42712", "two CTEs with one name", () =>
+    db
+      .with("orders", db.from(Order).columns([Order.id]))
+      // @ts-expect-error This query already has a with() named "orders"
+      .with("orders", db.from(Order).columns([Order.id]))
+      .select()
+      .from(Customer)
+      .columns([Customer.id])
+  )
 })
 
 describe("undefined_function, datatype_mismatch", () => {
@@ -164,6 +174,16 @@ describe("undefined_function, datatype_mismatch", () => {
   rejected("42883", "sum() of text", () =>
     // @ts-expect-error a text column is not an Expr<number | bigint | null, …>
     db.from(Product).columns([tsql.sum(Product.name)])
+  )
+
+  rejected("42883", "min() of a boolean", () =>
+    // @ts-expect-error a boolean column is not an Expr<string | number | bigint | Date | null, …>
+    db.from(Customer).columns([tsql.min(Customer.vip)])
+  )
+
+  rejected("42883", "max() of a JSON document", () =>
+    // @ts-expect-error a jsonb column is not an Expr<string | number | bigint | Date | null, …>
+    db.from(Customer).columns([tsql.max(Customer.prefs)])
   )
 
   rejected("42883", "like() on an integer", () =>
