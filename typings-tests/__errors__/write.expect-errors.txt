@@ -1,0 +1,137 @@
+write.expect-errors.ts:13:33
+    db.insertInto(Product).values({ sku: "A", name: "a" })
+                                  ^
+TS2741: Property 'price' is missing in type '{ sku: string; name: string; }' but required in type '{ id?: number | Param<string> | ValueExpr<number, never>; name: string | Param<string> | ValueExpr<string, never>; price: string | Param<string> | ValueExpr<string, never>; sku: string | Param<string> | ValueExpr<string, never>; stock?: number | Param<string> | ValueExpr<number, never>; weightMg?: bigint | Param<string> | ValueExpr<bigint | null, never> | null; }'.
+
+write.expect-errors.ts:16:56
+    db.insertInto(Product).values({ sku: "A", name: "a", price: 1 })
+                                                         ^
+TS2322: Type 'number' is not assignable to type 'string | Param<string> | ValueExpr<string, never>'.
+
+write.expect-errors.ts:19:68
+    db.insertInto(Product).values({ sku: "A", name: "a", price: "1", colour: "red" })
+                                                                     ^
+TS2322: Type '"red"' is not assignable to type '"This table has no column \"colour\""'.
+
+write.expect-errors.ts:23:68
+    db.insertInto(Product).values({ sku: "A", name: "a", price: "1", stock: null })
+                                                                     ^
+TS2322: Type 'null' is not assignable to type 'number | Param<string> | ValueExpr<number, never>'.
+
+write.expect-errors.ts:27:68
+    db.insertInto(Product).values({ sku: "A", name: "a", price: "1", stock: Product.stock })
+                                                                     ^
+TS2322: Type 'Column<"product", "stock", number, false, "stock">' is not assignable to type 'number | Param<string> | ValueExpr<number, never>'.
+  Type 'Column<"product", "stock", number, false, "stock">' is not assignable to type 'ValueExpr<number, never>'.
+    Types of property '_meta' are incompatible.
+      Type 'ColumnMeta<"product", "stock">' is not assignable to type 'Meta & { tables: never; agg: false; }'.
+        Type 'ColumnMeta<"product", "stock">' is not assignable to type '{ tables: never; agg: false; }'.
+          Types of property 'tables' are incompatible.
+            Type '"product"' is not assignable to type 'never'.
+
+write.expect-errors.ts:31:26
+    db.insertInto(Product).execute()
+                           ^
+TS2339: Property 'execute' does not exist on type 'Pick<InsertBuilder<"product", { id: ColumnDef<number, true, true>; sku: ColumnDef<string, false, false>; name: ColumnDef<string, false, false>; price: ColumnDef<string, false, false>; stock: ColumnDef<number, false, true>; weightMg: ColumnDef<bigint | null, false, true>; }, {}, never>, "values">'.
+
+write.expect-errors.ts:39:20
+    insert.execute({ sku: 1 })
+                     ^
+TS2322: Type 'number' is not assignable to type 'string'.
+
+write.expect-errors.ts:42:21
+    insert.returning([Customer.id])
+                      ^
+TS2322: Type 'Column<"customer", "id", number, true, "id">' is not assignable to type '"Table \"customer\" is not the table being modified"'.
+
+write.expect-errors.ts:45:21
+    insert.returning([Product.id, Product.id])
+                      ^
+TS2322: Type 'Column<"product", "id", number, true, "id">' is not assignable to type '"Duplicate output column \"id\""'.
+
+write.expect-errors.ts:45:33
+    insert.returning([Product.id, Product.id])
+                                  ^
+TS2322: Type 'Column<"product", "id", number, true, "id">' is not assignable to type '"Duplicate output column \"id\""'.
+
+write.expect-errors.ts:49:41
+    ;(await insert.execute({ sku: "A" })).length
+                                          ^
+TS2339: Property 'length' does not exist on type 'number'.
+
+write.expect-errors.ts:54:40
+    db.update(Product).set({ stock: 1 }).execute()
+                                         ^
+TS2339: Property 'execute' does not exist on type 'Pick<UpdateBuilder<"product", { id: ColumnDef<number, true, true>; sku: ColumnDef<string, false, false>; name: ColumnDef<string, false, false>; price: ColumnDef<string, false, false>; stock: ColumnDef<number, false, true>; weightMg: ColumnDef<bigint | null, false, true>; }, {}, never>, "allRows" | "where">'.
+
+write.expect-errors.ts:57:22
+    db.update(Product).where(Product.id.eq(1))
+                       ^
+TS2339: Property 'where' does not exist on type 'Pick<UpdateBuilder<"product", { id: ColumnDef<number, true, true>; sku: ColumnDef<string, false, false>; name: ColumnDef<string, false, false>; price: ColumnDef<string, false, false>; stock: ColumnDef<number, false, true>; weightMg: ColumnDef<bigint | null, false, true>; }, {}, never>, "set">'.
+
+write.expect-errors.ts:60:28
+    db.update(Product).set({ stock: "many" })
+                             ^
+TS2322: Type 'string' is not assignable to type 'number | Param<string> | ValueExpr<number, "product">'.
+
+write.expect-errors.ts:63:38
+    db.update(Product).set({ stock: 1, colour: "red" })
+                                       ^
+TS2322: Type '"red"' is not assignable to type '"This table has no column \"colour\""'.
+
+write.expect-errors.ts:66:28
+    db.update(Product).set({ colour: "red" })
+                             ^
+TS2353: Object literal may only specify known properties, and 'colour' does not exist in type 'UpdateSet<{ id: ColumnDef<number, true, true>; sku: ColumnDef<string, false, false>; name: ColumnDef<string, false, false>; price: ColumnDef<string, false, false>; stock: ColumnDef<number, false, true>; weightMg: ColumnDef<bigint | null, false, true>; }, "product">'.
+
+write.expect-errors.ts:69:28
+    db.update(Product).set({ stock: OrderLine.quantity })
+                             ^
+TS2322: Type 'Column<"order_line", "quantity", number, false, "quantity">' is not assignable to type 'number | Param<string> | ValueExpr<number, "product">'.
+  Type 'Column<"order_line", "quantity", number, false, "quantity">' is not assignable to type 'ValueExpr<number, "product">'.
+    Types of property '_meta' are incompatible.
+      Type 'ColumnMeta<"order_line", "quantity">' is not assignable to type 'Meta & { tables: "product"; agg: false; }'.
+        Type 'ColumnMeta<"order_line", "quantity">' is not assignable to type '{ tables: "product"; agg: false; }'.
+          Types of property 'tables' are incompatible.
+            Type '"order_line"' is not assignable to type '"product"'.
+
+write.expect-errors.ts:72:46
+    db.update(Product).set({ stock: 1 }).where(Order.id.eq(1))
+                                               ^
+TS2345: Argument of type 'Expr<boolean, { tables: "order"; params: {}; bare: "order.id"; agg: false; nulls: "order"; }, never>' is not assignable to parameter of type '"Table \"order\" is not the table being modified"'.
+
+write.expect-errors.ts:75:46
+    db.update(Product).set({ stock: 1 }).where(tsql.count().gt(1))
+                                               ^
+TS2345: Argument of type 'Expr<boolean, { tables: never; params: {}; bare: never; agg: boolean; nulls: never; }, never>' is not assignable to parameter of type '"Aggregate functions are not allowed in where()"'.
+
+write.expect-errors.ts:80:40
+    db.update(p).set({ stock: 1 }).where(Product.id.eq(1))
+                                         ^
+TS2345: Argument of type 'Expr<boolean, { tables: "product"; params: {}; bare: "product.id"; agg: false; nulls: "product"; }, never>' is not assignable to parameter of type '"Table \"product\" is not the table being modified"'.
+
+write.expect-errors.ts:83:61
+    db.update(Product).set({ stock: 1 }).allRows().returning([tsql.count()])
+                                                              ^
+TS2322: Type 'Expr<number, { tables: never; params: {}; bare: never; agg: true; nulls: never; }, "count">' is not assignable to type '"Aggregate functions are not allowed in returning()"'.
+
+write.expect-errors.ts:91:19
+    restock.execute({ delivered: 1 })
+                    ^
+TS2741: Property 'sku' is missing in type '{ delivered: number; }' but required in type '{ delivered: number; sku: string; }'.
+
+write.expect-errors.ts:96:26
+    db.deleteFrom(Product).execute()
+                           ^
+TS2339: Property 'execute' does not exist on type 'Pick<DeleteBuilder<"product", { id: ColumnDef<number, true, true>; sku: ColumnDef<string, false, false>; name: ColumnDef<string, false, false>; price: ColumnDef<string, false, false>; stock: ColumnDef<number, false, true>; weightMg: ColumnDef<bigint | null, false, true>; }, {}, never>, "allRows" | "where">'.
+
+write.expect-errors.ts:99:32
+    db.deleteFrom(Product).where(Order.id.eq(1))
+                                 ^
+TS2345: Argument of type 'Expr<boolean, { tables: "order"; params: {}; bare: "order.id"; agg: false; nulls: "order"; }, never>' is not assignable to parameter of type '"Table \"order\" is not the table being modified"'.
+
+write.expect-errors.ts:108:9
+    const note: string = rows[0]!.note
+          ^
+TS2322: Type 'string | null' is not assignable to type 'string'.
+  Type 'null' is not assignable to type 'string'.

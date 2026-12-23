@@ -52,9 +52,12 @@ export interface DeleteNode {
 // ---------------------------------------------------------------------------
 // Types
 
-/** What may be written into a column of type `T`. `Scope` is the tables an expression may read. */
-type Value<T, Scope extends string> =
-  T | Param | Expr<T, Meta & { tables: Scope; agg: false }, string>
+/** An expression that may be written into a column of type `T`, reading only the tables in `Scope`. */
+type ValueExpr<T, Scope extends string> = Expr<
+  T,
+  Meta & { tables: Scope; agg: false },
+  string
+>
 
 type RequiredKeys<C extends ColumnDefs> = {
   [K in keyof C]: C[K]["_opt"] extends true ? never : K
@@ -62,22 +65,35 @@ type RequiredKeys<C extends ColumnDefs> = {
 
 /**
  * A row for INSERT: columns that are nullable or have a database default may
- * be left out, the rest are required.
+ * be left out, the rest are required. Each value is the column's own type, a
+ * parameter, or an expression (which, in an INSERT, has no row to read from).
+ *
+ * The union is spelled out in place, rather than through an alias, so that an
+ * error names the three things that would have been accepted.
  */
 export type InsertRow<C extends ColumnDefs> = Simplify<
-  { [K in RequiredKeys<C>]: Value<C[K]["_type"], never> } & {
-    [K in Exclude<keyof C, RequiredKeys<C>>]?: Value<C[K]["_type"], never>
+  { [K in RequiredKeys<C>]: C[K]["_type"] | Param | ValueExpr<C[K]["_type"], never> } & {
+    [K in Exclude<keyof C, RequiredKeys<C>>]?:
+      C[K]["_type"] | Param | ValueExpr<C[K]["_type"], never>
   }
 >
 
 export type UpdateSet<C extends ColumnDefs, A extends string> = {
-  [K in keyof C]?: Value<C[K]["_type"], A>
+  [K in keyof C]?: C[K]["_type"] | Param | ValueExpr<C[K]["_type"], A>
 }
 
-/** Generic inference skips excess-property checks, so do it by hand. */
-type NoExtraKeys<V, C> = {
-  [K in keyof V]: K extends keyof C ? V[K] : `This table has no column "${K & string}"`
-}
+/**
+ * Generic inference skips excess-property checks, so do it by hand: `V` when
+ * every key is a column, and otherwise `V` with a message in place of each
+ * value whose key is not one.
+ */
+type OnlyColumns<V, C> = [Exclude<keyof V, keyof C>] extends [never]
+  ? V
+  : {
+      [K in keyof V]: K extends keyof C
+        ? V[K]
+        : `This table has no column "${K & string}"`
+    }
 
 type ValueParams<V, C extends ColumnDefs> = V extends unknown
   ? {
@@ -102,7 +118,10 @@ type CheckDmlWhere<W extends Condition, A extends string> = [
     : W
   : `Table "${Outside<W["_meta"]["tables"], A>}" is not the table being modified`
 
-type CheckReturning<I, R extends readonly unknown[], Index, A extends string> = [
+type CheckReturning<I, R extends readonly unknown[], Index, A extends string> =
+  string extends NamesOf<I> ? I : CheckNamedReturning<I, R, Index, A>
+
+type CheckNamedReturning<I, R extends readonly unknown[], Index, A extends string> = [
   NamesOf<I>,
 ] extends [never]
   ? 'This expression has no output name; give it one with .as("name")'
@@ -196,7 +215,7 @@ export class InsertBuilder<
 
   /** One or more rows: `.values(a)`, `.values(a, b)`, `.values(...many)`. */
   values<const V extends readonly InsertRow<C>[]>(
-    ...rows: { [I in keyof V]: V[I] & NoExtraKeys<V[I], C> }
+    ...rows: { [I in keyof V]: OnlyColumns<V[I], C> }
   ): Pick<
     InsertBuilder<A, C, WriteParams<P, V[number], C>, never>,
     "returning" | Runnable
@@ -280,7 +299,7 @@ export class UpdateBuilder<
    * called: an UPDATE of every row has to be asked for by name.
    */
   set<const V extends UpdateSet<C, A>>(
-    values: V & NoExtraKeys<V, C>
+    values: OnlyColumns<V, C>
   ): Pick<UpdateBuilder<A, C, WriteParams<P, V, C>, never>, "where" | "allRows"> {
     const assignments = Object.entries(values as Record<string, unknown>)
       .filter(([, value]) => value !== undefined)

@@ -103,7 +103,9 @@ class Printer {
           : `${source} ${ident(it._tableAs)}`
       }
       case "literal":
-        return this.bindValue(it.value)
+        return it.sqlType
+          ? `CAST(${this.bindValue(it.value)} AS ${it.sqlType.pgName})`
+          : this.bindValue(it.value)
       case "param":
         return this.bindParam(it.name)
       case "typedParam":
@@ -133,12 +135,13 @@ class Printer {
       case "coalesce":
         return `COALESCE(${this.list(it.args)})`
       case "rawSql":
-        return it.strings
+        // Parenthesised, so the fragment keeps its meaning whatever operator it lands next to.
+        return `(${it.strings
           .map((chunk, i) => {
             const value = it.values[i]
             return value ? chunk + this.print(value) : chunk
           })
-          .join("")
+          .join("")})`
       case "aggregate":
         return `${it.funcName}(${it.arg ? this.print(it.arg) : "*"})`
       case "jsonAggregate":

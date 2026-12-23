@@ -66,6 +66,10 @@ export interface State {
   agg: boolean
   /** Columns selected outside any aggregate call. */
   bare: string
+  /** `"alias.column"` for each table column that is itself an entry of the SELECT list. */
+  cols: string
+  /** Whether this is a SELECT DISTINCT. */
+  distinct: boolean
 }
 
 export interface EmptyState {
@@ -78,6 +82,8 @@ export interface EmptyState {
   row: {}
   agg: false
   bare: never
+  cols: never
+  distinct: false
 }
 
 /** A subquery starts empty but can see the enclosing query's tables. */
@@ -136,7 +142,16 @@ type CheckGroupByItem<G, S extends State> = G extends AnyColumn
     : NotInFrom<Outside<G["_tableAs"], Scope<S>>>
   : "groupBy() takes table columns"
 
-type CheckItem<I, C extends readonly unknown[], Index, S extends State> = [
+/**
+ * A name only known as `string` cannot be checked. That covers columns of
+ * dynamically built tables, and also the stand-in types the compiler falls
+ * back to when it cannot infer the list at all (an empty array, say), where
+ * running the checks would produce an error about something else entirely.
+ */
+type CheckItem<I, C extends readonly unknown[], Index, S extends State> =
+  string extends NamesOf<I> ? I : CheckNamedItem<I, C, Index, S>
+
+type CheckNamedItem<I, C extends readonly unknown[], Index, S extends State> = [
   NamesOf<I>,
 ] extends [never]
   ? NeedsName
@@ -152,16 +167,36 @@ type CheckItem<I, C extends readonly unknown[], Index, S extends State> = [
       : never
     : `Duplicate output column "${Extract<NamesOf<I>, OtherNames<C, Index> | keyof S["row"]>}"`
 
+/** `"alias.column"` for each entry of a SELECT list that is a table column and nothing more. */
+type SelectedColumns<C extends readonly unknown[]> =
+  Flatten<C[number]> extends infer E
+    ? E extends Column<infer TN, infer K, any, any, any>
+      ? `${TN}.${K}`
+      : never
+    : never
+
+type DistinctOrder = "SELECT DISTINCT can only be ordered by columns in its select list"
+
 type CheckOrderItem<O, S extends State> = (
   O extends Ordering<infer E> ? E : O
 ) extends infer E extends AnyExpr
-  ? S["agg"] extends true
-    ? CheckGrouped<E, S, O>
-    : [Outside<E["_meta"]["tables"], Scope<S>>] extends [never]
-      ? true extends E["_meta"]["agg"]
-        ? "Cannot order a query that selects no aggregates by an aggregate"
-        : O
-      : NotInFrom<Outside<E["_meta"]["tables"], Scope<S>>>
+  ? string extends E["_meta"]["tables"]
+    ? O
+    : S["distinct"] extends true
+      ? // Postgres wants every ORDER BY expression of a DISTINCT query to be in
+        // the select list. Columns are the ones that can be recognised there.
+        E extends Column<infer TN, infer K, any, any, any>
+        ? [`${TN}.${K}`] extends [S["cols"]]
+          ? O
+          : DistinctOrder
+        : DistinctOrder
+      : S["agg"] extends true
+        ? CheckGrouped<E, S, O>
+        : [Outside<E["_meta"]["tables"], Scope<S>>] extends [never]
+          ? true extends E["_meta"]["agg"]
+            ? "Cannot order a query that selects no aggregates by an aggregate"
+            : O
+          : NotInFrom<Outside<E["_meta"]["tables"], Scope<S>>>
   : never
 
 type CheckCte<Q extends Subquery> = [keyof Q["_row"]] extends [never]
@@ -463,6 +498,7 @@ export class SqlBuilder<S extends State> implements Subquery<S["row"], S["params
         params: MergeParams<S["params"], SelectionMeta<C>["params"]>
         agg: Aggregated<S, C>
         bare: S["bare"] | SelectionMeta<C>["bare"]
+        cols: S["cols"] | SelectedColumns<C>
       }
     >
   > {
@@ -474,7 +510,8 @@ export class SqlBuilder<S extends State> implements Subquery<S["row"], S["params
     })
   }
 
-  distinct(): AfterWhere<S> {
+  /** SELECT DISTINCT. The select list is final after this. */
+  distinct(): AfterWhere<Assign<S, { distinct: true }>> {
     return this.next({ selDistinct: true })
   }
 

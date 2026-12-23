@@ -165,12 +165,12 @@ TS2339: Property 'where' does not exist on type 'BeforeFrom<EmptyState>'.
 legacy-2018.expect-errors.ts:250:8
     .from(Student)
      ^
-TS2339: Property 'from' does not exist on type 'AfterFrom<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; }>'.
+TS2339: Property 'from' does not exist on type 'AfterFrom<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; cols: never; distinct: false; }>'.
 
 legacy-2018.expect-errors.ts:258:8
     .with()
      ^
-TS2339: Property 'with' does not exist on type 'AfterFrom<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; }>'.
+TS2339: Property 'with' does not exist on type 'AfterFrom<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; cols: never; distinct: false; }>'.
 
 legacy-2018.expect-errors.ts:263:17
     db.select().with()
@@ -180,9 +180,9 @@ TS2339: Property 'with' does not exist on type 'BeforeFrom<EmptyState>'.
 legacy-2018.expect-errors.ts:271:8
     .groupBy([Class.id])
      ^
-TS2339: Property 'groupBy' does not exist on type 'AfterColumns<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: { courseId: number; id: number; professorId: number; semesterId: number; }; agg: false; bare: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; }>'.
+TS2339: Property 'groupBy' does not exist on type 'AfterColumns<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: { courseId: number; id: number; professorId: number; semesterId: number; }; agg: false; bare: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; cols: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; distinct: false; }>'.
 
 legacy-2018.expect-errors.ts:280:8
     .groupBy([Class.id])
      ^
-TS2339: Property 'groupBy' does not exist on type 'AfterWhere<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: { courseId: number; id: number; professorId: number; semesterId: number; }; agg: false; bare: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; }>'.
+TS2339: Property 'groupBy' does not exist on type 'AfterWhere<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: { courseId: number; id: number; professorId: number; semesterId: number; }; agg: false; bare: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; cols: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; distinct: false; }>'.

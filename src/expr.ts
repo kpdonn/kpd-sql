@@ -353,9 +353,24 @@ export abstract class Expr<
 }
 
 export type AnyExpr = Expr<unknown, Meta, string>
-type Numeric = Expr<number | bigint | null, Meta, string>
+/** The `& {}` makes errors spell this out instead of saying "of type 'Numeric'". */
+type Numeric = Expr<number | bigint | null, Meta, string> & {}
 /** An expression with no aggregate call inside. */
 export type Scalar<T = unknown> = Expr<T, Meta & { agg: false }, string>
+
+/**
+ * The parameter type of an aggregate function: `E` when it is a `T` with no
+ * aggregate inside, and otherwise something that says what is wrong with it.
+ */
+type AggArg<E extends AnyExpr, T> = true extends E["_meta"]["agg"]
+  ? boolean extends E["_meta"]["agg"]
+    ? E extends Expr<T, Meta, string>
+      ? E
+      : Expr<T, Meta, string>
+    : "Aggregate function calls cannot be nested"
+  : E extends Expr<T, Meta, string>
+    ? E
+    : Expr<T, Meta, string>
 
 /** One entry of an ORDER BY list: `Pet.name.asc`, `count().desc.nullsLast`. */
 export class Ordering<out E extends AnyExpr = AnyExpr> {
@@ -708,13 +723,16 @@ export type JsonRows<Shape, Opt extends string> = {
 /** A message that shows up as the "expected type" in a compile error. */
 type NeedsName = 'This expression has no output name; give it one with .as("name")'
 
-type CheckJsonItem<I, C extends readonly unknown[], Index> = [NamesOf<I>] extends [never]
-  ? NeedsName
-  : [Extract<NamesOf<I>, OtherNames<C, Index>>] extends [never]
-    ? [Flatten<I>] extends [Scalar]
-      ? I
-      : "Aggregate function calls cannot be nested"
-    : `Duplicate key "${Extract<NamesOf<I>, OtherNames<C, Index>>}" in jsonAgg()`
+type CheckJsonItem<I, C extends readonly unknown[], Index> =
+  string extends NamesOf<I>
+    ? I
+    : [NamesOf<I>] extends [never]
+      ? NeedsName
+      : [Extract<NamesOf<I>, OtherNames<C, Index>>] extends [never]
+        ? [Flatten<I>] extends [Scalar]
+          ? I
+          : "Aggregate function calls cannot be nested"
+        : `Duplicate key "${Extract<NamesOf<I>, OtherNames<C, Index>>}" in jsonAgg()`
 
 type CheckJson<C extends readonly unknown[]> = {
   [I in keyof C]: CheckJsonItem<C[I], C, I>
@@ -764,9 +782,17 @@ export function param(name: string, type?: SqlType<unknown>): unknown {
   return type ? new TypedParam(p, type) : p
 }
 
-/** A JavaScript value as an expression. It is sent as a bound parameter, never spliced into the SQL. */
-export function val<T>(value: T, type?: SqlType<NonNullable<T>>): Expr<T, NoMeta, never> {
-  return new Literal(value, type) as any
+/**
+ * A JavaScript value as an expression. It is sent as a bound parameter, never
+ * spliced into the SQL.
+ *
+ * Give it a SQL type when Postgres has nothing else to infer one from, as in
+ * a SELECT list: `val(1, t.int)` prints `CAST($1 AS int4)`.
+ */
+export function val<T>(value: T): Expr<T, NoMeta, never>
+export function val<T>(value: NoInfer<T>, type: SqlType<T>): Expr<T, NoMeta, never>
+export function val(value: unknown, type?: SqlType<unknown>): unknown {
+  return new Literal(value, type)
 }
 
 type AllMeta<Cs extends readonly AnyExpr[]> = {
@@ -839,8 +865,8 @@ export function coalesce<E extends AnyExpr, V extends Operand<E["_type"]>>(
 }
 
 export function count(): Expr<number, AggMeta<NoMeta, never>, "count">
-export function count<E extends Scalar>(
-  expr: E
+export function count<E extends AnyExpr>(
+  expr: AggArg<E, unknown>
 ): Expr<number, AggMeta<E["_meta"], never>, "count">
 export function count(expr?: AnyExpr): unknown {
   return new Aggregate("count", expr as ExprNode | undefined, widened.int8AsNumber)
@@ -864,32 +890,32 @@ function sumType(arg: AnyExpr): SqlType<unknown> {
  * all, so the result type only loses its `| null` in a grouped query over
  * columns that cannot themselves be NULL.
  */
-export function sum<E extends Scalar<number | bigint | null>>(
-  expr: E
+export function sum<E extends AnyExpr>(
+  expr: AggArg<E, number | bigint | null>
 ): Expr<E["_type"], AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>, "sum"> {
-  return new Aggregate("sum", expr as unknown as ExprNode, sumType(expr)) as any
+  return new Aggregate("sum", expr as ExprNode, sumType(expr as AnyExpr)) as any
 }
 
-export function avg<E extends Scalar<number | bigint | null>>(
-  expr: E
+export function avg<E extends AnyExpr>(
+  expr: AggArg<E, number | bigint | null>
 ): Expr<
   number | NullOf<E["_type"]>,
   AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>,
   "avg"
 > {
-  return new Aggregate("avg", expr as unknown as ExprNode, widened.numericAsNumber) as any
+  return new Aggregate("avg", expr as ExprNode, widened.numericAsNumber) as any
 }
 
-export function min<E extends Scalar>(
-  expr: E
+export function min<E extends AnyExpr>(
+  expr: AggArg<E, unknown>
 ): Expr<E["_type"], AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>, "min"> {
-  return new Aggregate("min", expr as unknown as ExprNode, expr.sqlType) as any
+  return new Aggregate("min", expr as ExprNode, (expr as AnyExpr).sqlType) as any
 }
 
-export function max<E extends Scalar>(
-  expr: E
+export function max<E extends AnyExpr>(
+  expr: AggArg<E, unknown>
 ): Expr<E["_type"], AggMeta<E["_meta"], E["_meta"]["nulls"] | Ungrouped>, "max"> {
-  return new Aggregate("max", expr as unknown as ExprNode, expr.sqlType) as any
+  return new Aggregate("max", expr as ExprNode, (expr as AnyExpr).sqlType) as any
 }
 
 /**
