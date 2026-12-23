@@ -1,17 +1,23 @@
-import * as fs from "fs"
-import * as path from "path"
-import { Pool } from "pg"
-import * as tsql from "../../../src/everything"
-import { PgPlugin } from "../../../src/postgres"
-import { Owner, Pet, Specialty, Type, Vet, VetSpecialty, Visit } from "./tables"
+import type { PGlite } from "@electric-sql/pglite"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import * as tsql from "../../../src/index.ts"
+import { PgPlugin } from "../../../src/index.ts"
+import { database } from "../database.ts"
+import { Owner, Pet, Specialty, Type, Vet, VetSpecialty, Visit } from "./tables.ts"
 
-const connectionString = "postgresql://localhost:5432/sqltest"
+// These are the queries from the 2018 test file, bodies untouched. The only
+// thing that changed is where the database comes from: an in-process PGlite
+// instead of a Postgres server on localhost:5432.
+let pool: PGlite
+const db = tsql.init(PgPlugin.init({ query: (text, values) => pool.query(text, values) }))
 
-const pool = new Pool({
-  connectionString,
+beforeAll(async () => {
+  pool = await database("petclinic/postgres-petclinic-init.sql")
 })
 
-const db = tsql.init(PgPlugin.init(pool))
+afterAll(async () => {
+  await pool.close()
+})
 
 describe("Select query tests", () => {
   it("select pets seen dr Ortega", async () => {
@@ -186,17 +192,4 @@ describe("Select query tests", () => {
     expect(results).toHaveLength(2)
     expect(results).toMatchSnapshot()
   })
-})
-
-beforeAll(async () => {
-  const initDb = fs.readFileSync(
-    path.resolve(__dirname, "postgres-petclinic-init.sql"),
-    "utf8"
-  )
-
-  await pool.query(initDb)
-})
-
-afterAll(async () => {
-  await pool.end()
 })

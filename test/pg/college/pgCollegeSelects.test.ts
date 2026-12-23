@@ -1,17 +1,23 @@
-import * as fs from "fs"
-import * as path from "path"
-import { Pool } from "pg"
-import * as tsql from "../../../src/everything"
-import { PgPlugin } from "../../../src/postgres"
-import { Class, Course, Student, StudentClass } from "./tables"
+import type { PGlite } from "@electric-sql/pglite"
+import { afterAll, beforeAll, describe, expect, it } from "vitest"
+import * as tsql from "../../../src/index.ts"
+import { PgPlugin } from "../../../src/index.ts"
+import { database } from "../database.ts"
+import { Class, Course, Student, StudentClass } from "./tables.ts"
 
-const connectionString = "postgresql://localhost:5432/collegesqltest"
+// These are the queries from the 2018 test file, bodies untouched. The only
+// thing that changed is where the database comes from: an in-process PGlite
+// instead of a Postgres server on localhost:5432.
+let pool: PGlite
+const db = tsql.init(PgPlugin.init({ query: (text, values) => pool.query(text, values) }))
 
-const pool = new Pool({
-  connectionString,
+beforeAll(async () => {
+  pool = await database("college/postgres-college-init.sql")
 })
 
-const db = tsql.init(PgPlugin.init(pool))
+afterAll(async () => {
+  await pool.close()
+})
 
 describe("college select tests", () => {
   it("trivial group by test", async () => {
@@ -73,17 +79,4 @@ describe("college select tests", () => {
     const results = await query.execute()
     expect(results).toMatchSnapshot()
   })
-})
-
-beforeAll(async () => {
-  const initDb = fs.readFileSync(
-    path.resolve(__dirname, "postgres-college-init.sql"),
-    "utf8"
-  )
-
-  await pool.query(initDb)
-})
-
-afterAll(async () => {
-  await pool.end()
 })

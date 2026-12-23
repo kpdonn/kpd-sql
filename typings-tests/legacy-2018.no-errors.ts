@@ -1,8 +1,15 @@
-import * as tsql from "../src/everything"
+/**
+ * The 2018 "these must compile" file, queries untouched.
+ *
+ * One annotation changed: `courses` is declared as an array, because that is
+ * what `json_agg` returns. In 2018 it was typed as a single object, and this
+ * file agreed with the wrong type.
+ */
+import * as tsql from "../src/index.ts"
 
-import { Class, Course, Student, StudentClass } from "./tables"
+import { Class, Course, Student, StudentClass } from "../test/pg/college/tables.ts"
 
-declare const db: tsql.SqlBuilder<{}, {}, never, never, {}, never>
+declare const db: tsql.Db
 
 async function tests() {
   const query = db
@@ -81,12 +88,12 @@ async function tests() {
       majorId: number | null
       semesterId: number
       sum: number
-      courses: {
+      courses: Array<{
         id: number
         name: string
         subjectId: number
         creditHours: number
-      }
+      }>
     }> = await db
       .select()
       .from(

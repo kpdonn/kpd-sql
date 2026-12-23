@@ -1,356 +1,356 @@
-// Jest Snapshot v1, https://goo.gl/fbAQLP
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`college select tests Students credit hours by semester 1`] = `
+exports[`college select tests > Students credit hours by semester 1`] = `
 "SELECT
-\\"student\\".\\"id\\" as \\"id\\",
-\\"student\\".\\"first_name\\" as \\"firstName\\",
-\\"student\\".\\"last_name\\" as \\"lastName\\",
-\\"student\\".\\"major_id\\" as \\"majorId\\",
-\\"class\\".\\"semester_id\\" as \\"semesterId\\",
-sum(\\"course\\".\\"credit_hours\\") as \\"sum\\"
+"student"."id" as "id",
+"student"."first_name" as "firstName",
+"student"."last_name" as "lastName",
+"student"."major_id" as "majorId",
+"class"."semester_id" as "semesterId",
+sum("course"."credit_hours") as "sum"
 FROM
-( ( ( \\"student\\" JOIN \\"student_class\\" ON \\"student\\".\\"id\\" = \\"student_class\\".\\"student_id\\" ) JOIN \\"class\\" ON \\"class\\".\\"id\\" = \\"student_class\\".\\"class_id\\" ) JOIN \\"course\\" ON \\"course\\".\\"id\\" = \\"class\\".\\"course_id\\" )
-GROUP BY \\"student\\".\\"id\\", \\"class\\".\\"semester_id\\""
+( ( ( "student" JOIN "student_class" ON "student"."id" = "student_class"."student_id" ) JOIN "class" ON "class"."id" = "student_class"."class_id" ) JOIN "course" ON "course"."id" = "class"."course_id" )
+GROUP BY "student"."id", "class"."semester_id""
 `;
 
-exports[`college select tests Students credit hours by semester 2`] = `
-Array [
-  anonymous {
+exports[`college select tests > Students credit hours by semester 2`] = `
+[
+  {
     "firstName": "Davonte",
     "id": 1,
     "lastName": "Leannon",
     "majorId": null,
     "semesterId": 1,
-    "sum": "7",
+    "sum": 7,
   },
-  anonymous {
+  {
     "firstName": "Lester",
     "id": 13,
     "lastName": "Wuckert",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "11",
+    "sum": 11,
   },
-  anonymous {
+  {
     "firstName": "Raven",
     "id": 11,
     "lastName": "Lebsack",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "3",
+    "sum": 3,
   },
-  anonymous {
+  {
     "firstName": "Arno",
     "id": 18,
     "lastName": "Bradtke",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "22",
+    "sum": 22,
   },
-  anonymous {
+  {
     "firstName": "Murl",
     "id": 3,
     "lastName": "Kuphal",
     "majorId": null,
     "semesterId": 2,
-    "sum": "18",
+    "sum": 18,
   },
-  anonymous {
+  {
     "firstName": "Grady",
     "id": 6,
     "lastName": "Rau",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "8",
+    "sum": 8,
   },
-  anonymous {
+  {
     "firstName": "Murl",
     "id": 3,
     "lastName": "Kuphal",
     "majorId": null,
     "semesterId": 1,
-    "sum": "5",
+    "sum": 5,
   },
-  anonymous {
+  {
     "firstName": "Norris",
     "id": 8,
     "lastName": "Johnson",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "9",
+    "sum": 9,
   },
-  anonymous {
+  {
     "firstName": "Herminio",
     "id": 12,
     "lastName": "Morissette",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "6",
+    "sum": 6,
   },
-  anonymous {
+  {
     "firstName": "Imani",
     "id": 14,
     "lastName": "Kuhlman",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "20",
+    "sum": 20,
   },
-  anonymous {
+  {
     "firstName": "Cristobal",
     "id": 7,
     "lastName": "Wyman",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "9",
+    "sum": 9,
   },
-  anonymous {
+  {
     "firstName": "Timothy",
     "id": 5,
     "lastName": "Metz",
     "majorId": null,
     "semesterId": 1,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
+  {
     "firstName": "Timothy",
     "id": 5,
     "lastName": "Metz",
     "majorId": null,
     "semesterId": 2,
-    "sum": "8",
+    "sum": 8,
   },
-  anonymous {
+  {
     "firstName": "Lester",
     "id": 13,
     "lastName": "Wuckert",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "9",
+    "sum": 9,
   },
-  anonymous {
+  {
     "firstName": "Cristobal",
     "id": 7,
     "lastName": "Wyman",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "27",
+    "sum": 27,
   },
-  anonymous {
+  {
     "firstName": "Norris",
     "id": 8,
     "lastName": "Johnson",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "20",
+    "sum": 20,
   },
-  anonymous {
+  {
     "firstName": "Georgette",
     "id": 17,
     "lastName": "Fisher",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "10",
+    "sum": 10,
   },
-  anonymous {
+  {
     "firstName": "Charlie",
     "id": 16,
     "lastName": "Bashirian",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "21",
+    "sum": 21,
   },
-  anonymous {
+  {
     "firstName": "Grady",
     "id": 6,
     "lastName": "Rau",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "14",
+    "sum": 14,
   },
-  anonymous {
+  {
     "firstName": "Hosea",
     "id": 19,
     "lastName": "Ziemann",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "25",
+    "sum": 25,
   },
-  anonymous {
+  {
     "firstName": "Alexandria",
     "id": 4,
     "lastName": "Reinger",
     "majorId": null,
     "semesterId": 2,
-    "sum": "5",
+    "sum": 5,
   },
-  anonymous {
+  {
     "firstName": "Hosea",
     "id": 19,
     "lastName": "Ziemann",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "4",
+    "sum": 4,
   },
-  anonymous {
+  {
     "firstName": "Queenie",
     "id": 9,
     "lastName": "Baumbach",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "16",
+    "sum": 16,
   },
-  anonymous {
+  {
     "firstName": "Davonte",
     "id": 1,
     "lastName": "Leannon",
     "majorId": null,
     "semesterId": 2,
-    "sum": "4",
+    "sum": 4,
   },
-  anonymous {
+  {
     "firstName": "Georgette",
     "id": 17,
     "lastName": "Fisher",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
+  {
     "firstName": "Trisha",
     "id": 2,
     "lastName": "Kertzmann",
     "majorId": null,
     "semesterId": 2,
-    "sum": "7",
+    "sum": 7,
   },
-  anonymous {
+  {
     "firstName": "Trisha",
     "id": 2,
     "lastName": "Kertzmann",
     "majorId": null,
     "semesterId": 1,
-    "sum": "13",
+    "sum": 13,
   },
-  anonymous {
+  {
     "firstName": "Alexandria",
     "id": 4,
     "lastName": "Reinger",
     "majorId": null,
     "semesterId": 1,
-    "sum": "11",
+    "sum": 11,
   },
-  anonymous {
+  {
     "firstName": "Arno",
     "id": 18,
     "lastName": "Bradtke",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "6",
+    "sum": 6,
   },
-  anonymous {
+  {
     "firstName": "Kariane",
     "id": 10,
     "lastName": "Gleichner",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
+  {
     "firstName": "Herminio",
     "id": 12,
     "lastName": "Morissette",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "14",
+    "sum": 14,
   },
-  anonymous {
+  {
     "firstName": "Queenie",
     "id": 9,
     "lastName": "Baumbach",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "5",
+    "sum": 5,
   },
-  anonymous {
+  {
     "firstName": "Raven",
     "id": 11,
     "lastName": "Lebsack",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "1",
+    "sum": 1,
   },
-  anonymous {
+  {
     "firstName": "Tianna",
     "id": 15,
     "lastName": "Walter",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "10",
+    "sum": 10,
   },
-  anonymous {
+  {
     "firstName": "Tianna",
     "id": 15,
     "lastName": "Walter",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
+  {
     "firstName": "Charlie",
     "id": 16,
     "lastName": "Bashirian",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "2",
+    "sum": 2,
   },
-  anonymous {
+  {
     "firstName": "Winona",
     "id": 20,
     "lastName": "Raynor",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "38",
+    "sum": 38,
   },
-  anonymous {
+  {
     "firstName": "Imani",
     "id": 14,
     "lastName": "Kuhlman",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "6",
+    "sum": 6,
   },
 ]
 `;
 
-exports[`college select tests Students credit hours by semester plus courses 1`] = `
+exports[`college select tests > Students credit hours by semester plus courses 1`] = `
 "SELECT
-\\"student\\".\\"id\\" as \\"id\\",
-\\"student\\".\\"first_name\\" as \\"firstName\\",
-\\"student\\".\\"last_name\\" as \\"lastName\\",
-\\"student\\".\\"major_id\\" as \\"majorId\\",
-\\"class\\".\\"semester_id\\" as \\"semesterId\\",
-sum(\\"course\\".\\"credit_hours\\") as \\"sum\\",
-json_agg(json_build_object('id', \\"course\\".\\"id\\", 'name', \\"course\\".\\"name\\", 'subjectId', \\"course\\".\\"subject_id\\", 'creditHours', \\"course\\".\\"credit_hours\\")) as \\"courses\\"
+"student"."id" as "id",
+"student"."first_name" as "firstName",
+"student"."last_name" as "lastName",
+"student"."major_id" as "majorId",
+"class"."semester_id" as "semesterId",
+sum("course"."credit_hours") as "sum",
+json_agg(json_build_object('id', "course"."id", 'name', "course"."name", 'subjectId', "course"."subject_id", 'creditHours', "course"."credit_hours")) as "courses"
 FROM
-( ( ( \\"student\\" JOIN \\"student_class\\" ON \\"student\\".\\"id\\" = \\"student_class\\".\\"student_id\\" ) JOIN \\"class\\" ON \\"class\\".\\"id\\" = \\"student_class\\".\\"class_id\\" ) JOIN \\"course\\" ON \\"course\\".\\"id\\" = \\"class\\".\\"course_id\\" )
-GROUP BY \\"student\\".\\"id\\", \\"class\\".\\"semester_id\\""
+( ( ( "student" JOIN "student_class" ON "student"."id" = "student_class"."student_id" ) JOIN "class" ON "class"."id" = "student_class"."class_id" ) JOIN "course" ON "course"."id" = "class"."course_id" )
+GROUP BY "student"."id", "class"."semester_id""
 `;
 
-exports[`college select tests Students credit hours by semester plus courses 2`] = `
-Array [
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
+exports[`college select tests > Students credit hours by semester plus courses 2`] = `
+[
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
+      },
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
       },
     ],
     "firstName": "Davonte",
@@ -358,21 +358,21 @@ Array [
     "lastName": "Leannon",
     "majorId": null,
     "semesterId": 1,
-    "sum": "7",
+    "sum": 7,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 2,
         "name": "Down-sized networks",
         "subjectId": 1,
+      },
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
       },
     ],
     "firstName": "Davonte",
@@ -380,23 +380,23 @@ Array [
     "lastName": "Leannon",
     "majorId": null,
     "semesterId": 2,
-    "sum": "4",
+    "sum": 4,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 5,
-        "id": 5,
-        "name": "Profit-focused deliverables",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
       },
-      Object {
+      {
+        "creditHours": 5,
+        "id": 5,
+        "name": "Profit-focused deliverables",
+        "subjectId": 2,
+      },
+      {
         "creditHours": 4,
         "id": 6,
         "name": "Reverse-engineered networks",
@@ -408,17 +408,17 @@ Array [
     "lastName": "Kertzmann",
     "majorId": null,
     "semesterId": 1,
-    "sum": "13",
+    "sum": 13,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 10,
         "name": "Realigned supply-chains",
         "subjectId": 3,
       },
-      Object {
+      {
         "creditHours": 3,
         "id": 3,
         "name": "Assimilated technologies",
@@ -430,17 +430,17 @@ Array [
     "lastName": "Kertzmann",
     "majorId": null,
     "semesterId": 2,
-    "sum": "7",
+    "sum": 7,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 9,
         "name": "User-friendly paradigms",
         "subjectId": 3,
       },
-      Object {
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
@@ -452,39 +452,39 @@ Array [
     "lastName": "Kuphal",
     "majorId": null,
     "semesterId": 1,
-    "sum": "5",
+    "sum": 5,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 4,
-        "id": 10,
-        "name": "Realigned supply-chains",
-        "subjectId": 3,
+  {
+    "courses": [
+      {
+        "creditHours": 5,
+        "id": 5,
+        "name": "Profit-focused deliverables",
+        "subjectId": 2,
       },
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
+      {
         "creditHours": 3,
         "id": 3,
         "name": "Assimilated technologies",
         "subjectId": 1,
       },
-      Object {
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 4,
+        "id": 10,
+        "name": "Realigned supply-chains",
+        "subjectId": 3,
+      },
+      {
         "creditHours": 3,
         "id": 11,
         "name": "Universal experiences",
         "subjectId": 3,
-      },
-      Object {
-        "creditHours": 5,
-        "id": 5,
-        "name": "Profit-focused deliverables",
-        "subjectId": 2,
       },
     ],
     "firstName": "Murl",
@@ -492,27 +492,27 @@ Array [
     "lastName": "Kuphal",
     "majorId": null,
     "semesterId": 2,
-    "sum": "18",
+    "sum": 18,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
+      {
         "creditHours": 4,
         "id": 6,
         "name": "Reverse-engineered networks",
         "subjectId": 2,
+      },
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
       },
     ],
     "firstName": "Alexandria",
@@ -520,21 +520,21 @@ Array [
     "lastName": "Reinger",
     "majorId": null,
     "semesterId": 1,
-    "sum": "11",
+    "sum": 11,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
+      },
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
       },
     ],
     "firstName": "Alexandria",
@@ -542,39 +542,39 @@ Array [
     "lastName": "Reinger",
     "majorId": null,
     "semesterId": 2,
-    "sum": "5",
+    "sum": 5,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
+  {
+    "courses": [
+      {
+        "creditHours": 4,
+        "id": 1,
+        "name": "Integrated convergence",
+        "subjectId": 1,
       },
-      Object {
-        "creditHours": 1,
-        "id": 9,
-        "name": "User-friendly paradigms",
-        "subjectId": 3,
+      {
+        "creditHours": 4,
+        "id": 4,
+        "name": "Assimilated e-services",
+        "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 3,
         "id": 11,
         "name": "Universal experiences",
         "subjectId": 3,
       },
-      Object {
-        "creditHours": 4,
-        "id": 4,
-        "name": "Assimilated e-services",
-        "subjectId": 1,
+      {
+        "creditHours": 1,
+        "id": 9,
+        "name": "User-friendly paradigms",
+        "subjectId": 3,
       },
-      Object {
-        "creditHours": 4,
-        "id": 1,
-        "name": "Integrated convergence",
-        "subjectId": 1,
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
       },
     ],
     "firstName": "Timothy",
@@ -582,49 +582,49 @@ Array [
     "lastName": "Metz",
     "majorId": null,
     "semesterId": 1,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
+      },
+      {
         "creditHours": 3,
         "id": 3,
         "name": "Assimilated technologies",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 4,
         "id": 6,
         "name": "Reverse-engineered networks",
         "subjectId": 2,
       },
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
     ],
     "firstName": "Timothy",
     "id": 5,
     "lastName": "Metz",
     "majorId": null,
     "semesterId": 2,
-    "sum": "8",
+    "sum": 8,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 5,
-        "id": 7,
-        "name": "Cross-platform convergence",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 3,
         "id": 3,
         "name": "Assimilated technologies",
         "subjectId": 1,
+      },
+      {
+        "creditHours": 5,
+        "id": 7,
+        "name": "Cross-platform convergence",
+        "subjectId": 2,
       },
     ],
     "firstName": "Grady",
@@ -632,29 +632,29 @@ Array [
     "lastName": "Rau",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "8",
+    "sum": 8,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 5,
         "id": 5,
         "name": "Profit-focused deliverables",
         "subjectId": 2,
       },
-      Object {
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
+      },
+      {
         "creditHours": 4,
         "id": 10,
         "name": "Realigned supply-chains",
@@ -666,17 +666,17 @@ Array [
     "lastName": "Rau",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "14",
+    "sum": 14,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 10,
         "name": "Realigned supply-chains",
         "subjectId": 3,
       },
-      Object {
+      {
         "creditHours": 5,
         "id": 7,
         "name": "Cross-platform convergence",
@@ -688,57 +688,57 @@ Array [
     "lastName": "Wyman",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "9",
+    "sum": 9,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 1,
-        "id": 9,
-        "name": "User-friendly paradigms",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 3,
-        "name": "Assimilated technologies",
-        "subjectId": 1,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
+      {
         "creditHours": 5,
         "id": 5,
         "name": "Profit-focused deliverables",
         "subjectId": 2,
       },
-      Object {
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 4,
+        "id": 6,
+        "name": "Reverse-engineered networks",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 1,
+        "id": 9,
+        "name": "User-friendly paradigms",
+        "subjectId": 3,
+      },
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 4,
-        "id": 6,
-        "name": "Reverse-engineered networks",
-        "subjectId": 2,
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 3,
+        "id": 3,
+        "name": "Assimilated technologies",
+        "subjectId": 1,
       },
     ],
     "firstName": "Cristobal",
@@ -746,21 +746,21 @@ Array [
     "lastName": "Wyman",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "27",
+    "sum": 27,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 4,
-        "id": 10,
-        "name": "Realigned supply-chains",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 5,
         "id": 7,
         "name": "Cross-platform convergence",
         "subjectId": 2,
+      },
+      {
+        "creditHours": 4,
+        "id": 10,
+        "name": "Realigned supply-chains",
+        "subjectId": 3,
       },
     ],
     "firstName": "Norris",
@@ -768,79 +768,79 @@ Array [
     "lastName": "Johnson",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "9",
+    "sum": 9,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 4,
-        "id": 4,
-        "name": "Assimilated e-services",
-        "subjectId": 1,
-      },
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
-      Object {
-        "creditHours": 4,
-        "id": 1,
-        "name": "Integrated convergence",
-        "subjectId": 1,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 5,
         "id": 5,
         "name": "Profit-focused deliverables",
         "subjectId": 2,
       },
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 4,
+        "id": 1,
+        "name": "Integrated convergence",
+        "subjectId": 1,
+      },
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 4,
+        "id": 4,
+        "name": "Assimilated e-services",
+        "subjectId": 1,
+      },
     ],
     "firstName": "Norris",
     "id": 8,
     "lastName": "Johnson",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "20",
+    "sum": 20,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 4,
-        "id": 4,
-        "name": "Assimilated e-services",
+  {
+    "courses": [
+      {
+        "creditHours": 3,
+        "id": 3,
+        "name": "Assimilated technologies",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 5,
         "id": 7,
         "name": "Cross-platform convergence",
         "subjectId": 2,
       },
-      Object {
+      {
+        "creditHours": 4,
+        "id": 4,
+        "name": "Assimilated e-services",
+        "subjectId": 1,
+      },
+      {
         "creditHours": 4,
         "id": 6,
         "name": "Reverse-engineered networks",
         "subjectId": 2,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 3,
-        "name": "Assimilated technologies",
-        "subjectId": 1,
       },
     ],
     "firstName": "Queenie",
@@ -848,21 +848,21 @@ Array [
     "lastName": "Baumbach",
     "majorId": 1,
     "semesterId": 1,
-    "sum": "16",
+    "sum": 16,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 10,
         "name": "Realigned supply-chains",
         "subjectId": 3,
+      },
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
       },
     ],
     "firstName": "Queenie",
@@ -870,45 +870,45 @@ Array [
     "lastName": "Baumbach",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "5",
+    "sum": 5,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 1,
-        "id": 9,
-        "name": "User-friendly paradigms",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 2,
         "name": "Down-sized networks",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
-      Object {
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 5,
         "id": 5,
         "name": "Profit-focused deliverables",
         "subjectId": 2,
+      },
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 1,
+        "id": 9,
+        "name": "User-friendly paradigms",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
       },
     ],
     "firstName": "Kariane",
@@ -916,11 +916,11 @@ Array [
     "lastName": "Gleichner",
     "majorId": 1,
     "semesterId": 2,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 3,
         "id": 11,
         "name": "Universal experiences",
@@ -932,11 +932,11 @@ Array [
     "lastName": "Lebsack",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "3",
+    "sum": 3,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 9,
         "name": "User-friendly paradigms",
@@ -948,26 +948,26 @@ Array [
     "lastName": "Lebsack",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "1",
+    "sum": 1,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
+        "creditHours": 4,
+        "id": 6,
+        "name": "Reverse-engineered networks",
+        "subjectId": 2,
+      },
+      {
         "creditHours": 1,
         "id": 2,
         "name": "Down-sized networks",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 1,
         "id": 8,
         "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
-      Object {
-        "creditHours": 4,
-        "id": 6,
-        "name": "Reverse-engineered networks",
         "subjectId": 2,
       },
     ],
@@ -976,33 +976,33 @@ Array [
     "lastName": "Morissette",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "6",
+    "sum": 6,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 3,
-        "name": "Assimilated technologies",
-        "subjectId": 1,
-      },
-      Object {
-        "creditHours": 4,
-        "id": 4,
-        "name": "Assimilated e-services",
-        "subjectId": 1,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 3,
         "id": 11,
         "name": "Universal experiences",
         "subjectId": 3,
       },
-      Object {
+      {
         "creditHours": 4,
         "id": 10,
         "name": "Realigned supply-chains",
         "subjectId": 3,
+      },
+      {
+        "creditHours": 3,
+        "id": 3,
+        "name": "Assimilated technologies",
+        "subjectId": 1,
+      },
+      {
+        "creditHours": 4,
+        "id": 4,
+        "name": "Assimilated e-services",
+        "subjectId": 1,
       },
     ],
     "firstName": "Herminio",
@@ -1010,21 +1010,21 @@ Array [
     "lastName": "Morissette",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "14",
+    "sum": 14,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 5,
-        "id": 7,
-        "name": "Cross-platform convergence",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
+      },
+      {
+        "creditHours": 5,
+        "id": 7,
+        "name": "Cross-platform convergence",
+        "subjectId": 2,
       },
     ],
     "firstName": "Lester",
@@ -1032,32 +1032,32 @@ Array [
     "lastName": "Wuckert",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "9",
+    "sum": 9,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 4,
-        "id": 6,
-        "name": "Reverse-engineered networks",
-        "subjectId": 2,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 9,
         "name": "User-friendly paradigms",
         "subjectId": 3,
       },
-      Object {
+      {
         "creditHours": 3,
         "id": 11,
         "name": "Universal experiences",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 4,
+        "id": 6,
+        "name": "Reverse-engineered networks",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
         "subjectId": 3,
       },
     ],
@@ -1066,27 +1066,27 @@ Array [
     "lastName": "Wuckert",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "11",
+    "sum": 11,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 4,
-        "id": 1,
-        "name": "Integrated convergence",
-        "subjectId": 1,
+  {
+    "courses": [
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
       },
-      Object {
+      {
         "creditHours": 1,
         "id": 2,
         "name": "Down-sized networks",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
+      {
+        "creditHours": 4,
+        "id": 1,
+        "name": "Integrated convergence",
+        "subjectId": 1,
       },
     ],
     "firstName": "Imani",
@@ -1094,39 +1094,39 @@ Array [
     "lastName": "Kuhlman",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "6",
+    "sum": 6,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 5,
-        "id": 7,
-        "name": "Cross-platform convergence",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 3,
         "id": 12,
         "name": "Programmable metrics",
         "subjectId": 3,
       },
-      Object {
+      {
+        "creditHours": 4,
+        "id": 4,
+        "name": "Assimilated e-services",
+        "subjectId": 1,
+      },
+      {
         "creditHours": 5,
         "id": 5,
         "name": "Profit-focused deliverables",
         "subjectId": 2,
       },
-      Object {
-        "creditHours": 4,
-        "id": 4,
-        "name": "Assimilated e-services",
-        "subjectId": 1,
+      {
+        "creditHours": 5,
+        "id": 7,
+        "name": "Cross-platform convergence",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
       },
     ],
     "firstName": "Imani",
@@ -1134,26 +1134,26 @@ Array [
     "lastName": "Kuhlman",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "20",
+    "sum": 20,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
+  {
+    "courses": [
+      {
+        "creditHours": 4,
+        "id": 10,
+        "name": "Realigned supply-chains",
         "subjectId": 3,
       },
-      Object {
+      {
         "creditHours": 3,
         "id": 3,
         "name": "Assimilated technologies",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 4,
-        "id": 10,
-        "name": "Realigned supply-chains",
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
         "subjectId": 3,
       },
     ],
@@ -1162,39 +1162,39 @@ Array [
     "lastName": "Walter",
     "majorId": 2,
     "semesterId": 1,
-    "sum": "10",
+    "sum": 10,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
+      {
+        "creditHours": 1,
+        "id": 2,
+        "name": "Down-sized networks",
+        "subjectId": 1,
+      },
+      {
         "creditHours": 1,
         "id": 9,
         "name": "User-friendly paradigms",
         "subjectId": 3,
       },
-      Object {
-        "creditHours": 5,
-        "id": 7,
-        "name": "Cross-platform convergence",
-        "subjectId": 2,
-      },
-      Object {
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 1,
-        "id": 2,
-        "name": "Down-sized networks",
-        "subjectId": 1,
+      {
+        "creditHours": 5,
+        "id": 7,
+        "name": "Cross-platform convergence",
+        "subjectId": 2,
       },
     ],
     "firstName": "Tianna",
@@ -1202,57 +1202,57 @@ Array [
     "lastName": "Walter",
     "majorId": 2,
     "semesterId": 2,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 1,
-        "id": 9,
-        "name": "User-friendly paradigms",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 8,
         "name": "Focused bandwidth",
         "subjectId": 2,
       },
+      {
+        "creditHours": 1,
+        "id": 9,
+        "name": "User-friendly paradigms",
+        "subjectId": 3,
+      },
     ],
     "firstName": "Charlie",
     "id": 16,
     "lastName": "Bashirian",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "2",
+    "sum": 2,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 5,
-        "id": 7,
-        "name": "Cross-platform convergence",
-        "subjectId": 2,
-      },
-      Object {
-        "creditHours": 5,
-        "id": 5,
-        "name": "Profit-focused deliverables",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
+      {
+        "creditHours": 5,
+        "id": 7,
+        "name": "Cross-platform convergence",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 5,
+        "id": 5,
+        "name": "Profit-focused deliverables",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
+      },
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
@@ -1264,33 +1264,33 @@ Array [
     "lastName": "Bashirian",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "21",
+    "sum": 21,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 4,
-        "id": 10,
-        "name": "Realigned supply-chains",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 3,
         "id": 3,
         "name": "Assimilated technologies",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 4,
         "id": 6,
         "name": "Reverse-engineered networks",
         "subjectId": 2,
+      },
+      {
+        "creditHours": 4,
+        "id": 10,
+        "name": "Realigned supply-chains",
+        "subjectId": 3,
       },
     ],
     "firstName": "Georgette",
@@ -1298,29 +1298,29 @@ Array [
     "lastName": "Fisher",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "15",
+    "sum": 15,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 2,
         "name": "Down-sized networks",
         "subjectId": 1,
       },
-      Object {
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
+      },
+      {
         "creditHours": 5,
         "id": 5,
         "name": "Profit-focused deliverables",
         "subjectId": 2,
       },
-      Object {
+      {
         "creditHours": 1,
         "id": 9,
         "name": "User-friendly paradigms",
@@ -1332,23 +1332,23 @@ Array [
     "lastName": "Fisher",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "10",
+    "sum": 10,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 9,
         "name": "User-friendly paradigms",
         "subjectId": 3,
       },
-      Object {
+      {
         "creditHours": 4,
         "id": 6,
         "name": "Reverse-engineered networks",
         "subjectId": 2,
       },
-      Object {
+      {
         "creditHours": 1,
         "id": 2,
         "name": "Down-sized networks",
@@ -1360,41 +1360,41 @@ Array [
     "lastName": "Bradtke",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "6",
+    "sum": 6,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 3,
-        "name": "Assimilated technologies",
-        "subjectId": 1,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 5,
         "id": 7,
         "name": "Cross-platform convergence",
         "subjectId": 2,
       },
-      Object {
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
+      },
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 3,
         "id": 11,
         "name": "Universal experiences",
         "subjectId": 3,
       },
-      Object {
+      {
+        "creditHours": 3,
+        "id": 3,
+        "name": "Assimilated technologies",
+        "subjectId": 1,
+      },
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
@@ -1406,17 +1406,17 @@ Array [
     "lastName": "Bradtke",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "22",
+    "sum": 22,
   },
-  anonymous {
-    "courses": Array [
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 1,
         "id": 2,
         "name": "Down-sized networks",
         "subjectId": 1,
       },
-      Object {
+      {
         "creditHours": 3,
         "id": 12,
         "name": "Programmable metrics",
@@ -1428,57 +1428,57 @@ Array [
     "lastName": "Ziemann",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "4",
+    "sum": 4,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 3,
-        "id": 3,
-        "name": "Assimilated technologies",
-        "subjectId": 1,
-      },
-      Object {
-        "creditHours": 1,
-        "id": 9,
-        "name": "User-friendly paradigms",
-        "subjectId": 3,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 4,
         "name": "Assimilated e-services",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 5,
-        "id": 7,
-        "name": "Cross-platform convergence",
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
         "subjectId": 2,
       },
-      Object {
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 5,
+        "id": 7,
+        "name": "Cross-platform convergence",
+        "subjectId": 2,
+      },
+      {
         "creditHours": 4,
         "id": 6,
         "name": "Reverse-engineered networks",
         "subjectId": 2,
       },
-      Object {
+      {
         "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
+        "id": 9,
+        "name": "User-friendly paradigms",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 3,
+        "id": 3,
+        "name": "Assimilated technologies",
+        "subjectId": 1,
       },
     ],
     "firstName": "Hosea",
@@ -1486,81 +1486,81 @@ Array [
     "lastName": "Ziemann",
     "majorId": 3,
     "semesterId": 2,
-    "sum": "25",
+    "sum": 25,
   },
-  anonymous {
-    "courses": Array [
-      Object {
-        "creditHours": 5,
-        "id": 5,
-        "name": "Profit-focused deliverables",
-        "subjectId": 2,
-      },
-      Object {
-        "creditHours": 4,
-        "id": 10,
-        "name": "Realigned supply-chains",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 1,
-        "id": 9,
-        "name": "User-friendly paradigms",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 1,
-        "id": 8,
-        "name": "Focused bandwidth",
-        "subjectId": 2,
-      },
-      Object {
-        "creditHours": 3,
-        "id": 11,
-        "name": "Universal experiences",
-        "subjectId": 3,
-      },
-      Object {
-        "creditHours": 5,
-        "id": 7,
-        "name": "Cross-platform convergence",
-        "subjectId": 2,
-      },
-      Object {
-        "creditHours": 4,
-        "id": 6,
-        "name": "Reverse-engineered networks",
-        "subjectId": 2,
-      },
-      Object {
+  {
+    "courses": [
+      {
         "creditHours": 4,
         "id": 1,
         "name": "Integrated convergence",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 4,
-        "id": 4,
-        "name": "Assimilated e-services",
+      {
+        "creditHours": 1,
+        "id": 2,
+        "name": "Down-sized networks",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 3,
-        "id": 12,
-        "name": "Programmable metrics",
-        "subjectId": 3,
-      },
-      Object {
+      {
         "creditHours": 3,
         "id": 3,
         "name": "Assimilated technologies",
         "subjectId": 1,
       },
-      Object {
-        "creditHours": 1,
-        "id": 2,
-        "name": "Down-sized networks",
+      {
+        "creditHours": 4,
+        "id": 4,
+        "name": "Assimilated e-services",
         "subjectId": 1,
+      },
+      {
+        "creditHours": 5,
+        "id": 5,
+        "name": "Profit-focused deliverables",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 5,
+        "id": 7,
+        "name": "Cross-platform convergence",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 1,
+        "id": 9,
+        "name": "User-friendly paradigms",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 4,
+        "id": 10,
+        "name": "Realigned supply-chains",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 3,
+        "id": 11,
+        "name": "Universal experiences",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 3,
+        "id": 12,
+        "name": "Programmable metrics",
+        "subjectId": 3,
+      },
+      {
+        "creditHours": 4,
+        "id": 6,
+        "name": "Reverse-engineered networks",
+        "subjectId": 2,
+      },
+      {
+        "creditHours": 1,
+        "id": 8,
+        "name": "Focused bandwidth",
+        "subjectId": 2,
       },
     ],
     "firstName": "Winona",
@@ -1568,142 +1568,142 @@ Array [
     "lastName": "Raynor",
     "majorId": 3,
     "semesterId": 1,
-    "sum": "38",
+    "sum": 38,
   },
 ]
 `;
 
-exports[`college select tests number students 1`] = `
+exports[`college select tests > number students 1`] = `
 "SELECT
-count(*) as \\"count\\"
+count(*) as "count"
 FROM
-\\"student\\""
+"student""
 `;
 
-exports[`college select tests number students 2`] = `
-Array [
-  anonymous {
-    "count": "20",
+exports[`college select tests > number students 2`] = `
+[
+  {
+    "count": 20,
   },
 ]
 `;
 
-exports[`college select tests trivial group by test 1`] = `
+exports[`college select tests > trivial group by test 1`] = `
 "SELECT
-\\"class\\".\\"semester_id\\" as \\"semesterId\\"
+"class"."semester_id" as "semesterId"
 FROM
-\\"class\\"
-GROUP BY \\"class\\".\\"id\\", \\"class\\".\\"course_id\\""
+"class"
+GROUP BY "class"."id", "class"."course_id""
 `;
 
-exports[`college select tests trivial group by test 2`] = `
-Array [
-  anonymous {
+exports[`college select tests > trivial group by test 2`] = `
+[
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 2,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
-  anonymous {
+  {
     "semesterId": 1,
   },
 ]

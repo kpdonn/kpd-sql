@@ -1,0 +1,188 @@
+legacy-2018.expect-errors.ts:25:15
+    .columns([Class.semesterId])
+              ^
+TS2322: Type 'Column<"class", "semesterId", number, false, "semesterId">' is not assignable to type '"Column \"class.semesterId\" must appear in groupBy() or be used in an aggregate function"'.
+
+legacy-2018.expect-errors.ts:39:39
+    .columns([sq.table.myWith.id, sq.table.myWith.courseId])
+                                  ^
+TS2322: Type 'Column<"myWith", "courseId", number, false, "courseId">' is not assignable to type '"Column \"myWith.courseId\" must appear in groupBy() or be used in an aggregate function"'.
+
+legacy-2018.expect-errors.ts:46:33
+    .columns([Class.semesterId, Semester.year])
+                                ^
+TS2322: Type 'Column<"semester", "year", number, false, "year">' is not assignable to type '"Table \"semester\" is not in the FROM clause"'.
+
+legacy-2018.expect-errors.ts:52:15
+    .columns([Class.semesterId, Class.courseId.as("semesterId")])
+              ^
+TS2322: Type 'Column<"class", "semesterId", number, false, "semesterId">' is not assignable to type '"Duplicate output column \"semesterId\""'.
+
+legacy-2018.expect-errors.ts:52:33
+    .columns([Class.semesterId, Class.courseId.as("semesterId")])
+                                ^
+TS2322: Type 'Column<"class", "courseId", number, false, "semesterId">' is not assignable to type '"Duplicate output column \"semesterId\""'.
+
+legacy-2018.expect-errors.ts:59:31
+    .where(Student.majorId.eq("wrong type"))
+                              ^
+TS2345: Argument of type 'string' is not assignable to parameter of type 'Operand<number | null>'.
+
+legacy-2018.expect-errors.ts:67:6
+    .execute()
+     ^
+TS2554: Expected 1 arguments, but got 0.
+
+legacy-2018.expect-errors.ts:75:16
+    .execute({ myTest: "wrong type" })
+               ^
+TS2322: Type 'string' is not assignable to type 'number'.
+
+legacy-2018.expect-errors.ts:82:42
+    .where(Student.majorId.eq(tsql.param(nonLiteralString)))
+                                         ^
+TS2345: Argument of type 'string' is not assignable to parameter of type '"param() needs a string literal, so the name can be tracked"'.
+
+legacy-2018.expect-errors.ts:90:30
+    Student.firstName.eq(Course.subjectId)
+                         ^
+TS2345: Argument of type 'Column<"course", "subjectId", number, false, "subjectId">' is not assignable to parameter of type 'Operand<string>'.
+  Type 'Column<"course", "subjectId", number, false, "subjectId">' is not assignable to type 'Expr<string | null, Meta, string>'.
+    Types of property '_type' are incompatible.
+      Type 'number' is not assignable to type 'string'.
+
+legacy-2018.expect-errors.ts:101:16
+    .execute({ wrongKey: 53 })
+               ^
+TS2353: Object literal may only specify known properties, and 'wrongKey' does not exist in type '{ myTest: number; }'.
+
+legacy-2018.expect-errors.ts:109:16
+    .execute({ myTest: null })
+               ^
+TS2322: Type 'null' is not assignable to type 'number'.
+
+legacy-2018.expect-errors.ts:121:17
+    .columns([Class.id, Student["*"]])
+              ^
+TS2322: Type 'Column<"class", "id", number, true, "id">' is not assignable to type '"Duplicate output column \"id\""'.
+
+legacy-2018.expect-errors.ts:121:27
+    .columns([Class.id, Student["*"]])
+                        ^
+TS2322: Type 'AllCols<"student", TableColumns<"student", { id: ColumnDef<number, true, true>; firstName: ColumnDef<string, false, false>; lastName: ColumnDef<string, false, false>; majorId: ColumnDef<number | null, false, true>; }>>' is not assignable to type '"Duplicate output column \"id\""'.
+
+legacy-2018.expect-errors.ts:135:17
+    .columns([Class["*"], Student["*"]])
+              ^
+TS2322: Type 'AllCols<"class", TableColumns<"class", { id: ColumnDef<number, true, true>; courseId: ColumnDef<number, false, false>; semesterId: ColumnDef<number, false, false>; professorId: ColumnDef<number, false, false>; }>>' is not assignable to type '"Duplicate output column \"id\""'.
+
+legacy-2018.expect-errors.ts:135:29
+    .columns([Class["*"], Student["*"]])
+                          ^
+TS2322: Type 'AllCols<"student", TableColumns<"student", { id: ColumnDef<number, true, true>; firstName: ColumnDef<string, false, false>; lastName: ColumnDef<string, false, false>; majorId: ColumnDef<number | null, false, true>; }>>' is not assignable to type '"Duplicate output column \"id\""'.
+
+legacy-2018.expect-errors.ts:145:17
+    .columns([Class["*"]])
+              ^
+TS2322: Type 'AllCols<"class", TableColumns<"class", { id: ColumnDef<number, true, true>; courseId: ColumnDef<number, false, false>; semesterId: ColumnDef<number, false, false>; professorId: ColumnDef<number, false, false>; }>>' is not assignable to type '"Column \"class.id\" must appear in groupBy() or be used in an aggregate function" | "Column \"class.professorId\" must appear in groupBy() or be used in an aggregate function" | "Column \"class.semesterId\" must appear in groupBy() or be used in an aggregate function"'.
+
+legacy-2018.expect-errors.ts:153:17
+    .columns([Class.id, tsql.count()])
+              ^
+TS2322: Type 'Column<"class", "id", number, true, "id">' is not assignable to type '"Column \"class.id\" must appear in groupBy() or be used in an aggregate function"'.
+
+legacy-2018.expect-errors.ts:158:11
+    const results: Array<{
+          ^
+TS2322: Type '{ courses: { creditHours: number; id: number; name: string; subjectId: number; }[]; firstName: string; id: number; lastName: string; majorId: number | null; semesterId: number; sum: number; }[]' is not assignable to type '{ courses: { name: number; }[]; }[]'.
+  Type '{ courses: { creditHours: number; id: number; name: string; subjectId: number; }[]; firstName: string; id: number; lastName: string; majorId: number | null; semesterId: number; sum: number; }' is not assignable to type '{ courses: { name: number; }[]; }'.
+    Types of property 'courses' are incompatible.
+      Type '{ creditHours: number; id: number; name: string; subjectId: number; }[]' is not assignable to type '{ name: number; }[]'.
+        Type '{ creditHours: number; id: number; name: string; subjectId: number; }' is not assignable to type '{ name: number; }'.
+          Types of property 'name' are incompatible.
+            Type 'string' is not assignable to type 'number'.
+
+legacy-2018.expect-errors.ts:185:17
+    .columns([tsql.jsonAgg("test", [Student.firstName])])
+              ^
+TS2322: Type 'JsonAggregate<"test", { firstName: Column<"student", "firstName", string, false, "firstName">; }, { tables: "student"; params: {}; bare: never; agg: true; nulls: "(no GROUP BY)"; }>' is not assignable to type '"Table \"student\" is not in the FROM clause"'.
+
+legacy-2018.expect-errors.ts:194:17
+    .columns([Class.courseId.as("test"), tsql.jsonAgg("test", [Class.professorId])])
+              ^
+TS2322: Type 'Column<"class", "courseId", number, false, "test">' is not assignable to type '"Duplicate output column \"test\""'.
+
+legacy-2018.expect-errors.ts:194:44
+    .columns([Class.courseId.as("test"), tsql.jsonAgg("test", [Class.professorId])])
+                                         ^
+TS2322: Type 'JsonAggregate<"test", { professorId: Column<"class", "professorId", number, false, "professorId">; }, { tables: "class"; params: {}; bare: never; agg: true; nulls: "(no GROUP BY)"; }>' is not assignable to type '"Duplicate output column \"test\""'.
+
+legacy-2018.expect-errors.ts:205:31
+    tsql.jsonAgg("test", [Class.professorId, Class.courseId.as("professorId")]),
+                          ^
+TS2322: Type 'Column<"class", "professorId", number, false, "professorId">' is not assignable to type '"Duplicate key \"professorId\" in jsonAgg()"'.
+
+legacy-2018.expect-errors.ts:205:50
+    tsql.jsonAgg("test", [Class.professorId, Class.courseId.as("professorId")]),
+                                             ^
+TS2322: Type 'Column<"class", "courseId", number, false, "professorId">' is not assignable to type '"Duplicate key \"professorId\" in jsonAgg()"'.
+
+legacy-2018.expect-errors.ts:215:55
+    .columns([Class.courseId, tsql.jsonAgg("test", [Class["*"], StudentClass["*"]])])
+                                                    ^
+TS2322: Type 'AllCols<"class", TableColumns<"class", { id: ColumnDef<number, true, true>; courseId: ColumnDef<number, false, false>; semesterId: ColumnDef<number, false, false>; professorId: ColumnDef<number, false, false>; }>>' is not assignable to type '"Duplicate key \"id\" in jsonAgg()"'.
+
+legacy-2018.expect-errors.ts:215:67
+    .columns([Class.courseId, tsql.jsonAgg("test", [Class["*"], StudentClass["*"]])])
+                                                                ^
+TS2322: Type 'AllCols<"student_class", TableColumns<"student_class", { id: ColumnDef<number, true, true>; studentId: ColumnDef<number, false, false>; classId: ColumnDef<number, false, false>; }>>' is not assignable to type '"Duplicate key \"id\" in jsonAgg()"'.
+
+legacy-2018.expect-errors.ts:224:55
+    .columns([Class.courseId, tsql.jsonAgg("test", [Class["*"], StudentClass.id])])
+                                                    ^
+TS2322: Type 'AllCols<"class", TableColumns<"class", { id: ColumnDef<number, true, true>; courseId: ColumnDef<number, false, false>; semesterId: ColumnDef<number, false, false>; professorId: ColumnDef<number, false, false>; }>>' is not assignable to type '"Duplicate key \"id\" in jsonAgg()"'.
+
+legacy-2018.expect-errors.ts:224:67
+    .columns([Class.courseId, tsql.jsonAgg("test", [Class["*"], StudentClass.id])])
+                                                                ^
+TS2322: Type 'Column<"student_class", "id", number, true, "id">' is not assignable to type '"Duplicate key \"id\" in jsonAgg()"'.
+
+legacy-2018.expect-errors.ts:232:17
+    .columns([Class.courseId, tsql.jsonAgg("test", [Class["*"]])])
+              ^
+TS2322: Type 'Column<"class", "courseId", number, false, "courseId">' is not assignable to type '"Column \"class.courseId\" must appear in groupBy() or be used in an aggregate function"'.
+
+legacy-2018.expect-errors.ts:237:17
+    db.select().columns([Class.courseId, tsql.jsonAgg("test", [Class["*"]])])
+                ^
+TS2339: Property 'columns' does not exist on type 'BeforeFrom<EmptyState>'.
+
+legacy-2018.expect-errors.ts:242:17
+    db.select().where(Student.majorId.eq(tsql.param("myTest")))
+                ^
+TS2339: Property 'where' does not exist on type 'BeforeFrom<EmptyState>'.
+
+legacy-2018.expect-errors.ts:250:8
+    .from(Student)
+     ^
+TS2339: Property 'from' does not exist on type 'AfterFrom<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; }>'.
+
+legacy-2018.expect-errors.ts:258:8
+    .with()
+     ^
+TS2339: Property 'with' does not exist on type 'AfterFrom<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: {}; agg: false; bare: never; }>'.
+
+legacy-2018.expect-errors.ts:263:17
+    db.select().with()
+                ^
+TS2339: Property 'with' does not exist on type 'BeforeFrom<EmptyState>'.
+
+legacy-2018.expect-errors.ts:271:8
+    .groupBy([Class.id])
+     ^
+TS2339: Property 'groupBy' does not exist on type 'AfterColumns<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: { courseId: number; id: number; professorId: number; semesterId: number; }; agg: false; bare: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; }>'.
+
+legacy-2018.expect-errors.ts:280:8
+    .groupBy([Class.id])
+     ^
+TS2339: Property 'groupBy' does not exist on type 'AfterWhere<{ with: {}; from: "class"; optional: never; params: {}; grouped: never; groupedPk: never; row: { courseId: number; id: number; professorId: number; semesterId: number; }; agg: false; bare: "class.courseId" | "class.id" | "class.professorId" | "class.semesterId"; }>'.

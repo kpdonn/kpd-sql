@@ -1,0 +1,17 @@
+dist
+coverage
+package-lock.json
+.claude
+**/__snapshots__
+typings-tests/__errors__
+
+# Kept exactly as committed in 2018, formatting included.
+test/legacy-2018/*.snap
+test/pg/college/generate-data.cjs
+test/pg/**/*.sql
+code-of-conduct.md
+
+# Query bodies carried over verbatim from 2018; see the header of each file.
+test/pg/petclinic/pgSelects.test.ts
+test/pg/college/pgCollegeSelects.test.ts
+typings-tests/legacy-2018.*.ts
